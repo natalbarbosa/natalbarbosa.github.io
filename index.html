@@ -143,6 +143,54 @@ body:not(.phone) .lobby{gap:1.8vmin}body:not(.phone) .title svg{width:6vmin;heig
 .ties{max-width:90vw;font-size:clamp(12px,2vmin,20px);text-align:center}
 .track.two .lane-row label{width:32%;font-size:clamp(11px,1.6vmin,17px)}
 
+.reacts{width:100%;max-width:440px}.reacts>div{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:10px}
+.reacts button{padding:10px 0;font-size:34px;background:var(--glass);box-shadow:inset 0 0 0 1px var(--edge)}
+.reacts button.word{grid-column:span 2;font-size:19px}.reacts button.sent{animation:pulse .35s 2;background:var(--gold);color:var(--ink)}
+.react{position:fixed;bottom:-4vh;z-index:11;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:.6vmin;animation:floatup 3.5s cubic-bezier(.2,.7,.4,1) forwards}
+.react .bubble{font-size:clamp(44px,10vmin,100px);line-height:1;filter:drop-shadow(0 6px 6px rgba(0,0,0,.4));animation:pop .35s cubic-bezier(.2,1.8,.4,1)}
+.react .bubble.word{font-family:'Lilita One',sans-serif;font-size:clamp(22px,5vmin,52px);background:#fff;color:var(--c);padding:.25em .6em;border-radius:.7em;border:5px solid var(--c)}
+.react .chip{font-size:clamp(11px,1.8vmin,18px)}
+@keyframes floatup{40%{transform:translate(var(--sway),-30vh)}75%{opacity:1}to{transform:translate(0,-55vh);opacity:0}}
+#recap{position:fixed;inset:0;z-index:10;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:1.4vmin;padding:2vmin 2vmin 64px;background:linear-gradient(#0b1437,#27367f);animation:rise .35s}
+#recap>:first-child{margin-top:auto}#recap>:last-child{margin-bottom:auto}
+.rank{width:min(100%,1100px);display:flex;flex-direction:column;gap:1.4vmin;align-items:center}
+.teamstrip{display:flex;flex-wrap:wrap;gap:1vmin;justify-content:center}
+.teamstrip span{background:var(--c);border-radius:99px;padding:.15em .9em;font-weight:600;font-size:clamp(12px,2vmin,20px)}.teamstrip b{margin-left:.6em;color:#fff}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:1.4vmin;width:min(100%,760px)}
+.step{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:.5vmin;animation:rise .6s cubic-bezier(.2,1.4,.4,1) backwards}
+.step.s1{animation-delay:.35s}.step.s2{animation-delay:.18s}
+.avatar{position:relative;width:9vmin;height:9vmin;border-radius:50%;background:var(--c);border:4px solid #fff;display:grid;place-items:center;font-family:'Lilita One',sans-serif;font-size:4.6vmin;box-shadow:0 6px 14px rgba(0,0,0,.35)}
+.s1 .avatar{width:11vmin;height:11vmin;font-size:5.6vmin;border-color:var(--gold)}
+.crown{position:absolute;top:-4.4vmin;font-size:4.6vmin;animation:bob 1.6s ease-in-out infinite}
+.s1{padding-top:4vmin}
+.pname{font-weight:700;font-size:clamp(14px,2.8vmin,30px);max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.block{width:100%;border-radius:18px 18px 6px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--ink);box-shadow:inset 0 5px 0 rgba(255,255,255,.5),0 10px 0 rgba(0,0,0,.25)}
+.block span{font-family:'Lilita One',sans-serif;font-size:clamp(18px,3.6vmin,40px);opacity:.65}.block b{font-size:clamp(18px,3.6vmin,40px)}
+.s1 .block{height:18vmin;background:linear-gradient(#ffe08a,#f4b400)}.s2 .block{height:14vmin;background:linear-gradient(#f4f7fb,#b7c3d4)}.s3 .block{height:11.5vmin;background:linear-gradient(#f3c29a,#c97b45)}
+.plus{font-style:normal;font-weight:700;background:#05a67c;border-radius:99px;padding:0 .6em;font-size:clamp(12px,2vmin,21px);animation:pop .4s 1s cubic-bezier(.2,1.8,.4,1) backwards}
+.plus.neg{background:var(--red)}.plus.zero{background:rgba(255,255,255,.18)}
+.rest{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:.8vmin 1.4vmin;width:100%;margin-top:1vmin}
+.rrow{display:flex;align-items:center;gap:.6em;background:var(--glass);border-left:8px solid var(--c);border-radius:12px;padding:.3em .8em;font-size:clamp(14px,2.3vmin,24px);font-weight:600;animation:rise .4s backwards}
+.rrow .n{opacity:.65;width:2.2em;text-align:left}.rrow .who{flex:1;text-align:left;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.rrow .num{min-width:2.8em;text-align:right;color:var(--gold)}
+.rank.dense .rest{grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:.5vmin 1vmin}.rank.dense .rrow{font-size:clamp(12px,1.8vmin,19px);padding:.15em .6em}
+.boss{width:min(100%,900px);display:flex;flex-direction:column;align-items:center;gap:1.2vmin;border-radius:30px;padding:1vmin}
+.boss h3{color:#fff;opacity:1;background:var(--p);border-radius:99px;padding:.15em 1em}
+.bar{position:relative;width:100%;height:4.4vmin;min-height:24px;border-radius:99px;background:#0007;overflow:hidden}
+.bar>div{height:100%;background:var(--green);transition:width .2s}.bar.big{height:6vmin;min-height:30px}.bar.big>div{background:var(--p)}
+.bar i{position:absolute;top:0;bottom:0;border-left:3px solid #fff9}.bar span{position:absolute;inset:0;display:grid;place-items:center;font-weight:700;font-size:clamp(13px,2.4vmin,24px);text-shadow:0 1px 4px #000}
+.bar.thaw{width:220px;height:20px;min-height:0;align-self:center}.bar.thaw>div{background:#fb8500}
+.stage{position:relative;width:30vmin;height:30vmin;display:grid;place-items:center}
+#foe{width:26vmin;height:26vmin;animation:bob 1.8s ease-in-out infinite;filter:drop-shadow(0 0 3vmin var(--p))}#foe svg{width:100%;height:100%}
+#ring.on{position:absolute;inset:0;border-radius:50%;border:2.4vmin solid var(--s);box-shadow:0 0 6vmin var(--s),inset 0 0 6vmin var(--s);animation:pulse .7s infinite}
+.dmg{position:absolute;top:40%;font-family:'Lilita One',sans-serif;font-size:clamp(20px,5vmin,52px);text-shadow:0 3px 6px #000;animation:dmg .9s ease-out forwards;z-index:2}
+@keyframes dmg{to{transform:translateY(-14vmin);opacity:0}}
+.banner{position:fixed;left:0;right:0;top:32%;z-index:11;background:var(--p);padding:3vmin;box-shadow:0 0 60px #000a;animation:pop .4s cubic-bezier(.2,1.5,.4,1);pointer-events:none}
+.chip.frozen{animation:pulse .8s infinite}
+.energy{display:flex;gap:6px;width:min(100%,440px)}.energy i{flex:1;height:18px;border-radius:9px;background:#0007}.energy i.on{background:linear-gradient(#ffe08a,#fb8500)}
+.stack button.empty{filter:grayscale(1) brightness(.6)}.binfo{min-height:3.6em}
+body[data-boss=ice]{background:linear-gradient(#bfeaff,#4aa8d8) fixed}body[data-boss=ice] .binfo{color:#06263a}
+body[data-boss] .steer{margin-top:0;font-size:76px}
+
 /* trilha sonora */
 .music-dock{position:fixed;left:14px;bottom:14px;z-index:12;display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid rgba(255,255,255,.22);border-radius:16px;background:rgba(8,18,54,.82);backdrop-filter:blur(12px);box-shadow:0 8px 26px rgba(0,0,0,.3);font-size:14px}
 .music-dock button{font-size:14px;padding:.55em .9em;border-radius:12px;box-shadow:0 3px 0 rgba(0,0,0,.3)}
@@ -394,6 +442,10 @@ const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{retur
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const PEER_OPTS=window.PEER_OPTS||{};
 const PREFIX='festa-natal-';
+const T=(pt,en)=>LANG==='en'?en:pt;
+const REACT=['😂','😍','🎉','😱','😎','🔥','🎅','😭',['Bora!',"Let's go!"],['Boa!','Nice!'],['Chora!','Cry!'],['Vem fácil!','Too easy!']];
+const reactText=i=>Array.isArray(REACT[i])?T(...REACT[i]):REACT[i];
+const SHIELD=[['#e63946','VERMELHO','RED'],['#1d6fe0','AZUL','BLUE'],['#16a34a','VERDE','GREEN'],['#eab308','AMARELO','YELLOW']];
 const MAX_PLAYERS=30;
 const room=new URLSearchParams(location.search).get('s');
 async function wake(){try{await navigator.wakeLock.request('screen')}catch{}}
@@ -409,7 +461,7 @@ function stroke(x,s){x.strokeStyle=s[4];x.lineWidth=s[5];x.lineCap='round';x.beg
 function phone(){
   document.body.classList.add('phone');
   let me=load('me',null)||{id:Math.random().toString(36).slice(2,10),name:''};
-  let peer,conn,view,lastSeq=-1,joined=false,retry,heard=0;
+  let peer,conn,view,lastSeq=-1,joined=false,retry,heard=0,bossUI=null;
   const send=m=>conn&&conn.open&&conn.send(m);
   // sensores: tranco vertical (shake), intensidade (estátua) e inclinação
   const S={motion:false,tilt:false,g:[0,0,0],shakes:0,sign:0,at:0,peak:0,gamma:0};
@@ -440,7 +492,7 @@ function phone(){
     mine.on('open',()=>{
       conn=mine.connect(PREFIX+room,{reliable:true,serialization:'json'});
       conn.on('open',()=>{clearTimeout(retry);heard=Date.now();send({t:'join',id:me.id,name:me.name})});
-      conn.on('data',m=>{heard=Date.now();if(m.t==='view'){if(m.lang&&m.lang!==LANG){LANG=m.lang;applyLang()}view=m;render()}if(m.t==='full')show('<h2>Sala cheia</h2>')});
+      conn.on('data',m=>{heard=Date.now();if(m.t==='view'){if(m.lang&&m.lang!==LANG){LANG=m.lang;applyLang()}view=m;render()}if(m.t==='boss'&&bossUI&&view&&m.seq===view.seq)bossUI(m);if(m.t==='full')show('<h2>Sala cheia</h2>')});
       conn.on('close',again);
     });
     // falha no servidor de pareamento não derruba uma ligação que ainda funciona
@@ -455,10 +507,16 @@ function phone(){
   function render(){
     const v=view;
     if(v.seq===lastSeq&&['draw','mash','shake','tilt','freeze','boss','potato','maestro'].includes(v.k))return;
-    lastSeq=v.seq;
+    lastSeq=v.seq;bossUI=null;
     if(v.done)return done();
     show(head(v)+(v.title?`<h2>${esc(v.title)}</h2>`:'')+(v.text?`<div class="card">${esc(v.text)}</div>`:'')+(v.k==='wait'?'<div class="hero">'+HAT+'</div>':''));
     const add=h=>{app.insertAdjacentHTML('beforeend',h);return app.lastElementChild};
+    if(v.react&&v.k==='wait'){
+      const box=add(`<div class="reacts"><h3>${T('Mande uma reação','Send a reaction')}</h3><div>${REACT.map((e,i)=>`<button class="${Array.isArray(e)?'word':''}">${reactText(i)}</button>`).join('')}</div></div>`);
+      let last=0;
+      box.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{if(Date.now()-last<700)return;last=Date.now();send({t:'react',e:i});navigator.vibrate?.(20);
+        b.classList.remove('sent');void b.offsetWidth;b.classList.add('sent')});
+    }
     if(v.k==='choice'){
       const box=add(`<div class="${v.baubles?'baubles':'stack'}"></div>`);
       v.options.forEach((o,i)=>{
@@ -511,19 +569,43 @@ function phone(){
         const m=S.motion?Math.round(S.peak*10)/10:-1;S.peak=0;bar.style.width=Math.min(100,Math.max(0,m)*8)+'%';send({t:'a',seq,v:m})},150);
     }
     if(v.k==='boss'){
-      const icon=add('<div class="steer">⚔️</div>'),info=add('<p>Arremesse sem soltar: ataca<br>Incline de lado: defende<br>Chacoalhe: cura</p>');
-      const pad=add('<div class="stack"><button style="--c:#e63946">⚔️ Atacar</button><button>🛡️ Defender</button><button style="--c:#05a67c">💚 Curar</button></div>');
-      const seq=v.seq,[a,d,h]=pad.children;let shield=false,sent=false,spike=0,from=S.shakes,mark=S.shakes,since=Date.now(),busy=0;
-      const act=(k,e)=>{if(Date.now()<busy)return;busy=Date.now()+450;icon.textContent=e;navigator.vibrate?.(40);send({t:'a',seq,v:k})};
-      a.onpointerdown=()=>act('hit','⚔️');h.onpointerdown=()=>act('heal','💚');
-      d.onpointerdown=()=>{shield=true;setTimeout(()=>shield=false,1200)};
-      S.peak=0;
-      const iv=setInterval(()=>{if(view.seq!==seq)return clearInterval(iv);
+      const icon=add('<div class="steer">⚔️</div>');
+      const info=add('<p class="binfo"></p>');
+      const energy=add('<div class="energy">'+'<i></i>'.repeat(6)+'</div>');
+      const pad=add(`<div class="stack"><button style="--c:#e63946">⚔️ ${T('Atacar','Attack')}</button><button>🛡️ ${T('Defender (segure)','Defend (hold)')}</button><button style="--c:#05a67c">💚 ${T('Curar','Heal')}</button></div>`);
+      const colors=add('<div class="baubles">'+SHIELD.map(c=>`<button style="--c:${c[0]}" aria-label="${T(c[1],c[2])}"></button>`).join('')+'</div>');
+      const last=add(`<button class="orb">⚔️<br>${T('GOLPE FINAL','FINAL BLOW')}</button>`);
+      const seq=v.seq,[a,d,h]=pad.children;
+      let st={en:6,frozen:0,help:0,shield:0,final:0},hold=false,tapUntil=0,sent=false,spike=0,from=S.shakes,mark=S.shakes,since=Date.now(),busy=0;
+      const paint=()=>{
+        const mode=st.frozen?'ice':st.final?'final':st.shield?'color':'fight';
+        document.body.dataset.boss=mode;
+        energy.hidden=mode!=='fight';pad.hidden=mode!=='fight';colors.hidden=mode!=='color';last.hidden=mode!=='final';
+        [...energy.children].forEach((e,i)=>e.classList.toggle('on',i<st.en));
+        a.classList.toggle('empty',!st.en);
+        h.textContent=st.help?'🔥 '+T('Descongelar','Thaw'):'💚 '+T('Curar','Heal');
+        icon.textContent=mode==='ice'?'🧊':mode==='final'?'⚡':mode==='color'?'🔰':sent?'🛡️':'⚔️';
+        info.innerHTML=mode==='ice'?T('<b>CONGELADO!</b><br>Peça ajuda em voz alta!','<b>FROZEN!</b><br>Yell for help!')
+          :mode==='final'?(st.final===2?T('<b>AGORA!</b>','<b>NOW!</b>'):T('Espere o AGORA…','Wait for NOW…'))
+          :mode==='color'?T('<b>ESCUDO!</b><br>Toque na cor que está na TV','<b>SHIELD!</b><br>Tap the color shown on TV')
+          :st.help?T('<b>Alguém congelou!</b><br>Chacoalhe para soltar','<b>Someone is frozen!</b><br>Shake to free them')
+          :!st.en?T('<b>Sem energia!</b><br>Defenda para recarregar','<b>Out of energy!</b><br>Defend to recharge')
+          :T('Arremesse sem soltar: ataca<br>Incline ou segure Defender: recarrega<br>Chacoalhe: cura','Fake throw: attack<br>Tilt or hold Defend: recharge<br>Shake: heal');
+      };
+      bossUI=m=>{if(m.frozen&&!st.frozen)navigator.vibrate?.([300,100,300]);if(m.final===2&&st.final!==2)navigator.vibrate?.(200);st=m;paint()};
+      const act=(k,e)=>{if(st.frozen||st.final||st.shield||Date.now()<busy)return;busy=Date.now()+450;navigator.vibrate?.(40);send({t:'a',seq,v:k});
+        icon.textContent=k==='hit'&&!st.en?'🪫':e};
+      a.onpointerdown=()=>act('hit','💥');h.onpointerdown=()=>act('heal','💚');
+      d.onpointerdown=()=>{hold=true;tapUntil=Date.now()+1200};d.onpointerup=d.onpointerleave=d.onpointercancel=()=>hold=false;
+      [...colors.children].forEach((b,i)=>b.onpointerdown=()=>{if(Date.now()<busy)return;busy=Date.now()+500;navigator.vibrate?.(30);send({t:'a',seq,v:'c'+i})});
+      last.onpointerdown=()=>{if(Date.now()<busy)return;busy=Date.now()+900;navigator.vibrate?.(60);send({t:'a',seq,v:'final'})};
+      S.peak=0;paint();
+      const iv=setInterval(()=>{if(view.seq!==seq){delete document.body.dataset.boss;return clearInterval(iv)}
         const now=Date.now(),peak=S.peak;S.peak=0;
-        const on=shield||(S.tilt&&Math.abs(S.gamma)>45);
-        if(on!==sent){sent=on;icon.textContent=on?'🛡️':'⚔️';send({t:'a',seq,v:on?'def':'off'})}
+        const on=hold||now<tapUntil||(S.tilt&&Math.abs(S.gamma)>45);
+        if(on!==sent){sent=on;send({t:'a',seq,v:on?'def':'off'});paint()}
         if(now-since>1200){since=now;mark=S.shakes}
-        if(on||now<busy){spike=0;mark=S.shakes;return}
+        if(on||now<busy||st.frozen||st.final||st.shield){spike=0;mark=S.shakes;return}
         // várias idas e voltas = chacoalhar; um tranco só = arremesso
         if(S.shakes-mark>=4){spike=0;mark=S.shakes;act('heal','💚');return}
         if(!spike&&peak>13){spike=now;from=S.shakes}
@@ -588,7 +670,8 @@ function host(){
   const chip=id=>chipHtml(P(id).name,color(id));
   const chips=list=>`<div class="chips">${list.map(chip).join('')}</div>`;
   const persist=()=>save('players2',players);
-  const add=(id,n)=>{if(P(id)){P(id).score+=n;persist()}};
+  let gain={},total={},party=false;
+  const add=(id,n)=>{if(P(id)){P(id).score+=n;gain[id]=(gain[id]||0)+n;total[id]=(total[id]||0)+n;persist()}};
   const units=list=>[...new Set((list||ids()).map(id=>P(id).u))].sort((a,b)=>a-b);
   const members=(u,list)=>(list||Object.keys(players)).filter(id=>P(id).u===u);
   // pontos do time = média dos integrantes (justo com times de tamanhos diferentes)
@@ -607,7 +690,7 @@ function host(){
     if(cfg.mode==='duo'&&list.length>2&&list.length%2)P(list.at(-1)).u=0;
     persist();
   }
-  const push=id=>{const c=conns[id];if(c&&c.open)c.send({t:'view',lang:LANG,color:color(id),unit:unitName(P(id).u),...(views[id]||{k:'wait',seq:0,title:'Olhe para a TV'})})};
+  const push=id=>{const c=conns[id];if(c&&c.open)c.send({t:'view',react:party,lang:LANG,color:color(id),unit:unitName(P(id).u),...(views[id]||{k:'wait',seq:0,title:'Olhe para a TV'})})};
   const setView=(id,v)=>{views[id]=v;push(id)};
   const idle=(title='Olhe para a TV 👀',list=ids())=>list.forEach(id=>setView(id,{k:'wait',seq:++seq,title}));
   const toast=t=>{const e=$('#toast');e.textContent=t;e.className='show';clearTimeout(e.t);e.t=setTimeout(()=>e.className='',2800)};
@@ -628,7 +711,8 @@ function host(){
         if(fresh)players[m.id]={u:freeUnit(m.id),score:0};
         pid=m.id;if(conns[pid]&&conns[pid]!==c)conns[pid].close();players[pid].name=String(m.name).slice(0,12);conns[pid]=c;persist();push(pid);
         if(inMenu){refresh();beep([587,880],.09)}
-      }else if(pid&&cur&&cur.seq[pid]===m.seq)cur.on(pid,m);
+      }else if(pid&&m.t==='react'){if(party)react(pid,m.e)}
+      else if(pid&&cur&&cur.seq[pid]===m.seq)cur.on(pid,m);
     });
     c.on('close',()=>{if(conns[pid]===c){delete conns[pid];if(inMenu)refresh()}});
   });
@@ -661,6 +745,51 @@ function host(){
   }
   const speed=(t,secs)=>Math.round(100-50*Math.min(1,t/(secs*1000)));
 
+  /* ---- reações ---- */
+  const reacted={};let lane=0;
+  function react(id,e){
+    if(!Number.isInteger(e)||!REACT[e]||Date.now()-(reacted[id]||0)<600)return;reacted[id]=Date.now();
+    if(document.querySelectorAll('.react').length>24)return;
+    const d=document.createElement('div');d.className='react';
+    d.innerHTML=`<div class="bubble${Array.isArray(REACT[e])?' word':''}" style="--c:${color(id)}">${reactText(e)}</div>${chip(id)}`;
+    lane=(lane+3)%8;d.style.left=3+lane*11+Math.random()*3+'vw';d.style.setProperty('--sway',(Math.random()*8-4)+'vw');
+    document.body.append(d);setTimeout(()=>d.remove(),3600);beep([520+e*55,780+e*55],.05,'sine');
+  }
+
+  /* ---- ranking com pódio ---- */
+  function ranking(delta){
+    const list=ids().sort((a,b)=>P(b).score-P(a).score||P(a).name.localeCompare(P(b).name));
+    const num=id=>`<b class="num" data-from="${P(id).score-(delta[id]||0)}" data-to="${P(id).score}">${P(id).score-(delta[id]||0)}</b>`;
+    const plus=id=>{const n=delta[id]||0;return`<em class="plus${n<0?' neg':n?'':' zero'}">${n>0?'+':''}${n}</em>`};
+    // posição com empate: mesma pontuação, mesma colocação
+    const pos=id=>1+list.filter(o=>P(o).score>P(id).score).length;
+    const step=(id,i)=>id?`<div class="step s${i+1}" style="--c:${color(id)}">
+        <div class="avatar">${i===0?'<span class="crown">👑</span>':''}${esc(P(id).name.trim()[0]?.toUpperCase()||'?')}</div>
+        <div class="pname">${esc(P(id).name)}</div>${plus(id)}<div class="block"><span>${pos(id)}º</span>${num(id)}</div></div>`:'';
+    const teams=cfg.mode==='solo'?'':`<div class="teamstrip">${units(list).sort((a,b)=>unitScore(b)-unitScore(a)).map(u=>`<span style="--c:${UNIT_COLORS[u%10]}">${esc(unitName(u))}<b>${unitScore(u)}</b></span>`).join('')}</div>`;
+    return`<div class="rank${list.length>15?' dense':''}">${teams}<div class="podium">${step(list[1],1)}${step(list[0],0)}${step(list[2],2)}</div>
+      <div class="rest">${list.slice(3).map((id,i)=>`<div class="rrow" style="--c:${color(id)};animation-delay:${.5+i*.05}s"><span class="n">${pos(id)}º</span><span class="who">${esc(P(id).name)}</span>${plus(id)}${num(id)}</div>`).join('')}</div></div>`;
+  }
+  function countUp(root){
+    const els=[...root.querySelectorAll('.num')],t0=performance.now()+600;
+    (function f(now){const k=Math.max(0,Math.min(1,(now-t0)/1100));
+      els.forEach(e=>e.textContent=Math.round(+e.dataset.from+(e.dataset.to-e.dataset.from)*k));
+      if(k<1&&els[0]?.isConnected)requestAnimationFrame(f)})(t0-600);
+  }
+  const closeRecap=()=>$('#recap')?.remove();
+  function openRecap(){
+    closeRecap();clock();
+    const o=document.createElement('div');o.id='recap';
+    o.innerHTML=`<h1>${T('Pontos da rodada','Round points')}</h1>${ranking(gain)}<div class="row small"><button class="b-go" data-skip>${T('Continuar ▶','Continue ▶')}</button><button class="b-ghost" data-out>Menu</button></div>`;
+    document.body.append(o);countUp(o);beep([523,659,784],.08);gain={};
+    return o;
+  }
+  async function recap(){
+    const o=openRecap();let skip=false;
+    o.querySelector('[data-skip]').onclick=()=>skip=true;o.querySelector('[data-out]').onclick=menu;
+    try{for(let i=0;i<60&&!skip;i++)await sleep(100)}finally{o.remove()}
+  }
+
   /* ---- placar ---- */
   function board(){
     const solo=cfg.mode==='solo';
@@ -671,16 +800,16 @@ function host(){
     return{rows,html:`<div class="score">${rows.slice(0,10).map((r,i)=>`<div class="col"><span>${i===0&&r.s>0?'👑<br>':''}${esc(r.n)}</span><span class="gold">${r.s}</span><div style="--c:${r.c};--h:${Math.max(3,r.s/max*55)}%"></div>${r.m?`<small>${esc(r.m)}</small>`:''}</div>`).join('')}</div>`};
   }
   function champion(){
-    gen++;inMenu=false;clock();setMusicScene('game');
+    gen++;inMenu=false;party=true;closeRecap();clock();setMusicScene('game');
     const {rows}=board(),top=rows[0]?.s??0,win=rows.filter(r=>r.s===top).map(r=>r.n);
-    screen(`<div class="hero">${HAT}</div><h3>Grande campeão da noite</h3>${win.length>3?`<div class="huge gold">${LANG==='en'?win.length+'-way tie!':'Empate entre '+win.length+'!'}</div><p class="ties">${esc(win.join(' · '))}</p>`:`<div class="huge gold">${esc(win.join(LANG==='en'?' & ':' e ')||'-')}</div>`}${board().html}`);
+    screen(`<div class="hero">${HAT}</div><h3>Grande campeão da noite</h3>${win.length>3?`<div class="huge gold">${LANG==='en'?win.length+'-way tie!':'Empate entre '+win.length+'!'}</div><p class="ties">${esc(win.join(' · '))}</p>`:`<div class="huge gold">${esc(win.join(LANG==='en'?' & ':' e ')||'-')}</div>`}${cfg.mode==='solo'?ranking({}):board().html}`);ids().forEach(push);
     confetti(220);beep([523,659,784,1047,784,1047],.16);
   }
 
   /* ---- menu ---- */
   const MODES=[['solo','Individual'],['duo','Duplas'],['team','Equipes']],PICKS=[['manual','A gente escolhe'],['random','Aleatório']];
   function menu(){
-    gen++;cur=null;inMenu=true;clock();setMusicScene('menu');
+    gen++;cur=null;inMenu=true;party=true;closeRecap();clock();setMusicScene('menu');
     idle('Aguardando o próximo jogo 🎁');
     const url=location.href.split('?')[0]+'?s='+code+'&l='+LANG;
     show(`<div class="title">${HAT}<h1>Jogos para Festa de Natal</h1></div>
@@ -729,7 +858,7 @@ function host(){
     const ok=GAMES.filter(g=>!blocked(g));
     if(!ok.length)return toast('Faltam jogadores para começar');
     bag=bag.filter(g=>ok.includes(g));if(!bag.length)bag=shuffle(ok);setMusicScene('game');
-    const game=bag.pop(),mine=++gen;inMenu=false;
+    const game=bag.pop(),mine=++gen;inMenu=false;party=false;
     const cards=[...app.querySelectorAll('[data-g]')],playable=ok.map(g=>GAMES.indexOf(g));
     const seqs=Array.from({length:18},(_,i)=>playable[i%playable.length]);seqs.push(GAMES.indexOf(game));
     try{
@@ -740,15 +869,16 @@ function host(){
   }
   async function run(game){
     const why=blocked(game);if(why)return toast(why);
-    gen++;inMenu=false;setMusicScene('game');
+    gen++;inMenu=false;party=false;gain={};total={};closeRecap();setMusicScene('game');
     try{
       const help=typeof game.help==='function'?game.help():game.help;
       screen(`<div class="hero">${ICONS[game.key]}</div><h1>${game.name}</h1><div class="card">${help}</div>`);
       idle(game.name);beep([523,659,784],.13);await sleep(6500);
       await game.fn();
       if(game.key!=='boss')save('played',++played);
-      screen(`<h1>Placar</h1>${board().html}<div class="row">${cfg.pick==='random'?'<button class="b-go" id="next">Próximo jogo</button>':''}<button class="b-blue" id="champ">🏆 Ver campeão</button></div>`);
-      confetti();beep([523,659,784,1047],.14);idle('Fim do jogo! 🎉');
+      party=true;
+      screen(`<h1>Placar</h1>${ranking(total)}<div class="row">${cfg.pick==='random'?'<button class="b-go" id="next">Próximo jogo</button>':''}<button class="b-blue" id="champ">🏆 Ver campeão</button></div>`);
+      confetti();countUp(app);beep([523,659,784,1047],.14);idle('Fim do jogo! 🎉');
       if($('#next'))$('#next').onclick=()=>{menu();roll()};
       $('#champ').onclick=champion;
     }catch(e){if(e!=='stop'){console.error(e);menu();toast('Algo deu errado no jogo')}}
@@ -797,7 +927,7 @@ function host(){
       for(const id in votes){const a=options(id,answers)[votes[id].v];if(a){a.n++;add(a.id,50)}}
       answers.sort((a,b)=>b.n-a.n);
       screen(`<h2>${q}</h2>${grid(a=>`${esc(a.text)}<br>${P(a.id)?chip(a.id):''}<small>${a.n} voto(s)</small>`)}`);
-      beep([784,1047]);await sleep(9000);
+      beep([784,1047]);await sleep(9000);if(r<3)await recap();
     }
   }
 
@@ -807,8 +937,9 @@ function host(){
     // alterna os times para todos desenharem
     const queues=units().map(u=>shuffle(members(u,ids()))),order=[];
     while(queues.some(q=>q.length))queues.forEach(q=>q.length&&order.push(q.shift()));
-    const total=Math.min(6,order.length);
-    for(const [n,artist] of order.slice(0,total).entries()){
+    const total=order.length<6?order.length*Math.ceil(8/order.length):6;
+    for(let n=0;n<total;n++){
+      const artist=order[n%order.length];
       if(!conns[artist])continue;
       const word=draw(DRAWINGS),others=ids().filter(i=>i!==artist);
       screen(`<div class="row"><h3>Desenho ${n+1} de ${total}</h3>${chip(artist)}</div><canvas class="tv-canvas" width="600" height="600"></canvas><div class="hint">${word.replace(/[^\s-]/g,'_')}</div><div class="chips" id="hits"></div>`);
@@ -829,7 +960,7 @@ function host(){
         until:()=>{const o=others.filter(i=>conns[i]);return o.length&&o.every(i=>hits.includes(i))}
       });
       screen(`<h3>Era</h3><div class="huge gold">${word}</div>${hits.length?'<p>Acertaram</p>'+chips(hits):'<p>Ninguém acertou 😅</p>'}`);
-      await sleep(4500);
+      await sleep(4500);if(n<total-1)await recap();
     }
   }
 
@@ -850,6 +981,7 @@ function host(){
     for(let r=1;r<=8;r++){
       const [cat,q,right,...wrong]=draw(QUIZ),o=shuffle([right,...wrong]);
       await question(`<h3>Pergunta ${r} de 8 · ${cat}</h3><div class="card">${q}</div>`,o,o.indexOf(right),15);
+      if(r<8)await recap();
     }
   }
   /* ---- 5. Memória ---- */
@@ -865,6 +997,7 @@ function host(){
       const i=Math.random()*kinds.length|0,n=counts[i],k=kinds[i];
       const low=Math.max(0,n-(Math.random()*4|0)),o=[0,1,2,3].map(d=>String(low+d));
       await question(`<div class="pics"><div>${pic(k)}</div></div><h2>${PICS[k][2]} ${PICS[k][0]} apareceram?</h2>`,o,o.indexOf(String(n)),12);
+      if(r<5)await recap();
     }
   }
   /* ---- 6. Caça às cores ---- */
@@ -879,6 +1012,7 @@ function host(){
       ok.forEach(id=>add(id,speed(res[id].t,5)));
       screen(`<div class="signal" style="--c:${target[1]}"><div class="huge" style="text-shadow:0 4px 12px #0008">${target[0]}</div></div>${ok.length?chips(ok):'<h2>Todo mundo caiu!</h2>'}`);
       beep(ok.length?[659,880]:[220,180]);await sleep(2200);
+      if(r<10)await recap();
     }
   }
   /* ---- 7. Mash Button ---- */
@@ -914,22 +1048,35 @@ function host(){
       const mvp=[...list].sort((x,y)=>(n[y]||0)-(n[x]||0))[0];if(mvp&&n[mvp]&&cfg.mode!=='solo')add(mvp,20);
       await sleep(1500);
       screen(`<div class="hero">${sled(tie?'#888':col(winners[0]))}</div><div class="huge gold">${tie?'Empate!':esc(label(winners[0]))}</div><h2>${tie?'':'venceu!'}</h2>${mvp&&n[mvp]?`<p>Dedo mais rápido: ${n[mvp]} toques</p>${chips([mvp])}`:''}`);
-      if(!tie)confetti();await sleep(5000);
+      if(!tie)confetti();await sleep(5000);if(r<3)await recap();
     }
   }
   /* ---- 8. Não aperte! ---- */
   async function dont(){
     const G='#16b364',R='#ef233c',B='#2f7bff';
     const names=[['VERDE',G],['VERMELHO',R],['AZUL',B]];
-    const simple=[['APERTE!',1,G],['APERTE!',1,R],['AGORA!',1,B],['NÃO APERTE!',0,R],['NÃO APERTE!',0,G],['APERTA NÃO!',0,B],['APERTE… depois',0,G],['APERTEM NÃO',0,G],['NÃO DEIXE DE APERTAR',1,R],['PROIBIDO NÃO APERTAR',1,B],['APERTE? Jamais!',0,G]];
-    const trick=()=>{const k=rnd([0,1,2]);
-      if(k===0){const a=2+Math.random()*8|0,b=2+Math.random()*8|0,ok=Math.random()<.5?1:0;return[`APERTE SE ${a}+${b}=${a+b+(ok?0:rnd([-1,1,2]))}`,ok,rnd([G,R,B])]}
-      if(k===1){const said=rnd(names),real=Math.random()<.5?said:rnd(names);return[`APERTE SE O FUNDO FOR ${said[0]}`,said===real?1:0,real[1]]}
-      return rnd(simple)};
+    // metade manda apertar e metade não, sem três iguais seguidas
+    let plan;
+    do plan=shuffle([1,1,1,1,1,1,0,0,0,0,0,0]);while(plan.some((v,i)=>i>1&&v===plan[i-1]&&v===plan[i-2]));
+    const used=new Set();
+    const math=ok=>{const a=2+Math.random()*8|0,b=2+Math.random()*8|0;return`APERTE SE ${a}+${b}=${a+b+(ok?0:rnd([-1,1,2]))}`};
+    const back=ok=>{const said=rnd(names),real=ok?said:rnd(names.filter(n=>n!==said));return[`APERTE SE O FUNDO FOR ${said[0]}`,real[1]]};
+    // cada tipo de pegadinha aparece no máximo 2 vezes; frases não repetem
+    const kinds={frase:0,conta:0,fundo:0,fato:0};
+    const next=(ok,r)=>{
+      const open=r<3?['frase']:Object.keys(kinds).filter(k=>k==='frase'||kinds[k]<2);
+      let k,text,col;
+      do{k=rnd(open);col=rnd([G,R,B]);
+        if(k==='conta')text=math(ok);
+        else if(k==='fundo')[text,col]=back(ok);
+        else text=draw(DONT[k][ok]);
+      }while(used.has(text));
+      used.add(text);kinds[k]++;return[text,col];
+    };
     for(let r=1;r<=12;r++){
       screen(`<h3>Rodada ${r} de 12</h3><div class="hero">${ICONS.dont}</div><h1>Atenção…</h1>`);idle('Atenção… 👀');
       await sleep(600+Math.random()*2400);
-      const [text,should,col]=r<3?rnd(simple):trick(),long=text.length>14;
+      const should=plan[r-1],[text,col]=next(should,r),long=text.length>14;
       screen(`<div class="signal" style="--c:${col}"><div class="huge" style="${long?'font-size:clamp(34px,9vmin,110px)':''}">${text}</div></div>`);
       beep([600],.15);
       const list=ids(),secs=(long?3:2)-r*.06;
@@ -939,6 +1086,7 @@ function host(){
       else{pressed.forEach(id=>add(id,-40));list.filter(i=>!res[i]).forEach(i=>add(i,20))}
       screen(`<h1>${should?'Mais rápidos':pressed.length?'Caíram na pegadinha 😂':'Ninguém caiu!'}</h1>${chips(pressed)}`);
       await sleep(2000);
+      if(r<12)await recap();
     }
   }
 
@@ -965,7 +1113,7 @@ function host(){
       if(!tie){members(rank[0],list).forEach(i=>add(i,80));if(teams.length>2)members(rank[1],list).forEach(i=>add(i,40))}
       await sleep(1500);
       screen(`<div class="hero">${ICONS.eggnog}</div><div class="huge gold">${tie?'Empate!':esc(label(rank[0]))}</div>${tie?'':'<h2>fez o melhor eggnog!</h2>'}`);
-      if(!tie)confetti();await sleep(5000);
+      if(!tie)confetti();await sleep(5000);if(r<2)await recap();
     }
   }
   /* ---- 10. Chuva de presentes ---- */
@@ -1018,8 +1166,8 @@ function host(){
   }
   /* ---- 11. Estátua de gelo ---- */
   async function statue(){
-    const list=ids(),hadMusic=musicEnabled,ice=new Set(),noSensor=new Set(),hits={},samples={},total={};
-    const names=()=>{const e=$('#alive');if(e)e.innerHTML=list.map(id=>`<span class="chip${ice.has(id)||noSensor.has(id)?' out':''}" style="--c:${color(id)}"><i>${ice.has(id)?'🧊':'💃'}</i>${esc(P(id).name)} ${total[id]||0}</span>`).join('')};
+    const list=ids(),hadMusic=musicEnabled,ice=new Set(),noSensor=new Set(),hits={},samples={},danced={};
+    const names=()=>{const e=$('#alive');if(e)e.innerHTML=list.map(id=>`<span class="chip${ice.has(id)||noSensor.has(id)?' out':''}" style="--c:${color(id)}"><i>${ice.has(id)?'🧊':'💃'}</i>${esc(P(id).name)} ${danced[id]||0}</span>`).join('')};
     let phase='dance',start=0,until=0,round=1;
     const panel=(t,c)=>{screen(`<h3>Rodada ${round} de 5</h3><div class="signal" style="--c:${c}"><div class="huge">${t}</div></div><div class="chips" id="alive"></div>`);names()};
     const dance=()=>{phase='dance';start=Date.now();until=start+5000+Math.random()*5000;ice.clear();list.forEach(id=>hits[id]=samples[id]=0);startMusic();panel('DANCEM!','#16b364')};
@@ -1039,59 +1187,162 @@ function host(){
         },
         until:()=>{
           if(Date.now()<until)return false;
+          if(phase==='recap'){closeRecap();dance();return false}
           if(phase==='dance'){const min=(Date.now()-start)/300;list.forEach(id=>hits[id]/=Math.max(min,samples[id]));freeze();return false}
           // precisa dançar pelo menos 35% do tempo; quem se mexeu na estátua perde a rodada
-          list.forEach(id=>{if(hits[id]>=.35&&!ice.has(id)){const n=Math.round(60*hits[id]);add(id,n);total[id]=(total[id]||0)+n}});
+          list.forEach(id=>{if(hits[id]>=.35&&!ice.has(id)){const n=Math.round(60*hits[id]);add(id,n);danced[id]=(danced[id]||0)+n}});
           if(++round>5)return true;
-          dance();return false;
+          phase='recap';until=Date.now()+4500;openRecap().querySelector('.row').remove();return false;
         }
       });
     }finally{hadMusic?startMusic():stopMusic()}
-    const rank=list.filter(id=>total[id]).sort((a,b)=>total[b]-total[a]);
-    screen(`<div class="hero">${ICONS.statue}</div><h1>${rank.length?'Pés de valsa':'Ninguém dançou!'}</h1><div class="chips">${rank.map(id=>chipHtml(`${P(id).name} +${total[id]}`,color(id))).join('')}</div>${noSensor.size?'<p>Sem sensor de movimento: '+[...noSensor].map(i=>esc(P(i).name)).join(', ')+'</p>':''}`);
+    const rank=list.filter(id=>danced[id]).sort((a,b)=>danced[b]-danced[a]);
+    screen(`<div class="hero">${ICONS.statue}</div><h1>${rank.length?'Pés de valsa':'Ninguém dançou!'}</h1><div class="chips">${rank.map(id=>chipHtml(`${P(id).name} +${danced[id]}`,color(id))).join('')}</div>${noSensor.size?'<p>Sem sensor de movimento: '+[...noSensor].map(i=>esc(P(i).name)).join(', ')+'</p>':''}`);
     if(rank.length)confetti();await sleep(6000);
   }
 
   /* ---- 12. Chefão cooperativo ---- */
   async function boss(){
-    const list=ids(),max=1000*list.length,def={},fx={},done=new Set();
-    let hp=max,life=100,qte=null,end=0,next=Date.now()+5000,combo=0;
-    screen(`<h2>O Rabugelo quer congelar o Natal!</h2><div class="hero" id="foe">${ICONS.boss}</div><div class="meter"><div id="hp" style="width:100%;background:var(--red)"></div></div><h3>Vida do time</h3><div class="meter"><div id="life" style="width:100%;background:var(--green)"></div></div><h2 class="gold" id="combo">Preparem-se…</h2><h1 id="msg">Preparem-se…</h1><div class="huge gold" id="cd">3</div>`);
-    idle('Segure firme, sem soltar! ⚔️');await countdown();
-    const Q={hit:'⚔️ TODOS ATACAR AGORA!',def:'🛡️ DEFENDAM AGORA!',heal:'💚 CUREM AGORA!'};
-    const msg=t=>$('#msg').textContent=t,bars=()=>{$('#hp').style.width=hp/max*100+'%';$('#life').style.width=life+'%';$('#combo').textContent=`COMBO ${combo}`};
-    msg('Ataquem!');bars();
-    await ask(list,{k:'boss',title:'Derrotem o Rabugelo!'},90,{
+    // dificuldade: vida por jogador, dano do Rabugelo e tempo
+    const LEVELS=[[T('Fácil','Easy'),1000,.7],[T('Normal','Normal'),1500,1],[T('Difícil','Hard'),2000,1.35]];
+    let level=null;
+    screen(`<div class="hero">${ICONS.boss}</div><h1>${T('Escolham a dificuldade','Choose the difficulty')}</h1><div class="row">${LEVELS.map((v,i)=>`<button class="${['b-green','b-blue',''][i]}" data-lv="${i}">${v[0]}</button>`).join('')}</div><p>${T('Sem escolha, começa no Normal','No choice starts on Normal')}</p>`);
+    app.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>level=+b.dataset.lv);
+    for(let i=0;i<120&&level===null;i++)await sleep(100);
+    const [,perHp,hurt]=LEVELS[level??1];
+    const list=ids(),max=perHp*list.length,TIME=150;
+    const def={},fx={},en={},lastState={},done=new Set();
+    let hp=max,life=100,phase=1,combo=0,qte=null,shield=null,frozen=[],thaw=0,freezeEnd=0,final=null,finals=0;
+    let next=Date.now()+6000,nextFreeze=0,nextShield=0,last=0,over=false;
+    list.forEach(i=>en[i]=6);
+    const PHASES=[[T('Fase 1: Aquecimento','Phase 1: Warm-up'),'#7c3aed'],[T('Fase 2: Nevasca','Phase 2: Blizzard'),'#0284c7'],[T('Fase 3: Fúria','Phase 3: Fury'),'#dc2626']];
+    const foe=col=>ICONS.boss.replace('#7c3aed',col);
+    screen(`<div class="boss" id="arena" style="--p:${PHASES[0][1]}">
+      <h3 id="phase">${PHASES[0][0]}</h3>
+      <div class="bar big"><div id="hp"></div><i style="left:33.3%"></i><i style="left:66.6%"></i><span id="hptx"></span></div>
+      <div class="stage"><div id="ring"></div><div id="foe">${foe(PHASES[0][1])}</div></div>
+      <h1 id="msg">${T('Preparem-se…','Get ready…')}</h1>
+      <div class="bar"><div id="life"></div><span id="lifetx"></span></div>
+      <div class="chips" id="ice"></div>
+      <h2 class="gold" id="combo"></h2>
+      <div class="huge gold" id="cd">3</div></div>`);
+    idle(T('Segure firme, sem soltar! ⚔️','Hold tight, don\'t let go! ⚔️'));await countdown();
+    const msg=t=>{const e=$('#msg');if(e&&e.textContent!==t){e.textContent=t;e.animate([{transform:'scale(1.35)'},{transform:'none'}],250)}};
+    const float=(t,col)=>{const box=$('.stage');if(!box||box.querySelectorAll('.dmg').length>10)return;const e=document.createElement('b');e.className='dmg';e.textContent=t;e.style.cssText=`left:${10+Math.random()*75}%;top:${15+Math.random()*55}%;color:${col}`;box.append(e);setTimeout(()=>e.remove(),900)};
+    const shake=()=>$('#foe')?.animate([{transform:'translateX(-3vmin)',filter:'brightness(2)'},{transform:'translateX(3vmin)'},{transform:'translateX(-1.5vmin)'},{transform:'none'}],280);
+    const damage=(n,col='#ffd166')=>{
+      // o último pedaço de vida só sai com o golpe final
+      const floor=max*.1;const before=hp;hp=Math.max(floor,hp-n);if(before>hp){float('−'+Math.round(before-hp),col);shake()}
+    };
+    const wound=n=>{life=Math.max(0,life-Math.round(n*hurt));$('#arena')?.animate([{background:'rgba(239,35,60,.55)'},{background:'transparent'}],500);beep([120,90],.25,'sawtooth')};
+    const bars=()=>{if(!$('#hp'))return;
+      $('#hp').style.width=hp/max*100+'%';$('#hptx').textContent=`Rabugelo ${Math.ceil(hp/max*100)}%`;
+      $('#life').style.width=life+'%';$('#lifetx').textContent=`${T('Vida do time','Team health')} ${Math.ceil(life)}`;
+      $('#combo').textContent=combo>2?`COMBO ${combo}`:'';
+      $('#ice').innerHTML=frozen.map(i=>`<span class="chip frozen" style="--c:#38bdf8"><i>🧊</i>${esc(P(i).name)}</span>`).join('')+(frozen.length?`<div class="bar thaw"><div style="width:${thaw/need()*100}%"></div></div>`:'');
+    };
+    const active=()=>list.filter(i=>conns[i]&&!frozen.includes(i));
+    const need=()=>Math.ceil(active().length*1.3)+1;
+    const release=()=>{frozen.shift();thaw=0};
+    function setPhase(n){
+      phase=n;const [name,col]=PHASES[n-1],now=Date.now();
+      $('#arena').style.setProperty('--p',col);$('#phase').textContent=name;$('#foe').innerHTML=foe(col);
+      const b=document.createElement('div');b.className='banner';b.style.setProperty('--p',col);
+      b.innerHTML=`<h1>${name}</h1><p>${n===2?T('Ele congela jogadores! Chacoalhem para soltar os amigos.','He freezes players! Shake to free your friends.'):T('Escudo colorido! Toquem na cor certa para quebrar.','Color shield! Tap the right color to break it.')}</p>`;
+      document.body.append(b);setTimeout(()=>b.remove(),3200);beep([200,160,120],.2,'sawtooth');
+      qte=null;next=now+4200;if(n===2)nextFreeze=now+5000;if(n===3)nextShield=now+5000;
+    }
+    function sync(){
+      list.forEach(id=>{
+        if(!conns[id])return;
+        const m={t:'boss',seq:cur.seq[id],en:Math.floor(en[id]),frozen:frozen.includes(id)?1:0,help:frozen.length?1:0,shield:shield?1:0,final:final?final.stage:0};
+        const j=JSON.stringify(m);if(j!==lastState[id]?.j||Date.now()-lastState[id].at>1500){lastState[id]={j,at:Date.now()};conns[id].send(m)}
+      });
+    }
+    bars();msg(T('Ataquem!','Attack!'));
+    const Q={hit:T('⚔️ TODOS ATACAR AGORA!','⚔️ EVERYONE ATTACK NOW!'),def:T('🛡️ DEFENDAM AGORA!','🛡️ DEFEND NOW!'),heal:T('💚 CUREM AGORA!','💚 HEAL NOW!')};
+    await ask(list,{k:'boss',title:T('Derrotem o Rabugelo!','Defeat Grumpfrost!')},TIME,{
       onAnswer(id,v){
         const now=Date.now();
-        if(v==='def'||v==='off'){def[id]=v==='def';if(def[id]&&qte==='def')done.add(id);return}
-        if(now-(fx[id]||0)<400)return;fx[id]=now;
-        if(qte===v)done.add(id);
-        if(v==='hit'){
-          // cada ataque vale um golpe triplo
-          [0,130,260].forEach((d,i)=>setTimeout(()=>beep([220+i*110],.05,'square'),d));
-          hp=Math.max(0,hp-12);combo+=3;add(id,2);
-          $('#foe')?.animate([{transform:'translateX(-3vmin)'},{transform:'translateX(3vmin)'},{transform:'translateX(-2vmin)'},{transform:'none'}],300);
+        if(v==='def'||v==='off'){def[id]=v==='def';if(def[id]&&qte?.type==='def')done.add(id);return}
+        if(frozen.includes(id))return;
+        if(v==='final'){if(final?.stage===2&&!final.hit.has(id)){final.hit.add(id);float('⚡','#fff')}else if(final?.stage===1)final.early.add(id);return}
+        if(typeof v==='string'&&v[0]==='c'){
+          if(!shield||now-(fx[id]||0)<450)return;fx[id]=now;
+          if(+v.slice(1)===shield.color){shield.left--;add(id,3);float('✔',SHIELD[shield.color][0]);beep([880],.05)}
+          else{shield.left=Math.min(shield.max,shield.left+1);float('✖','#fff')}
+          return;
         }
-        if(v==='heal'&&life<100){life=Math.min(100,life+1+6/list.length);add(id,2);beep([880],.06)}
+        if(shield||final||now-(fx[id]||0)<400)return;fx[id]=now;
+        if(v==='hit'){
+          if(en[id]<1)return;en[id]--;
+          if(qte?.type==='hit')done.add(id);
+          [0,110].forEach((d,i)=>setTimeout(()=>beep([220+i*130],.05,'square'),d));
+          combo++;damage(10);add(id,2);
+        }else if(v==='heal'){
+          if(frozen.length){thaw++;add(id,2);beep([1200],.05);if(thaw>=need()){release();msg(T('Descongelado!','Thawed out!'));beep([784,1047],.1)}}
+          else{if(qte?.type==='heal')done.add(id);if(life<100){life=Math.min(100,life+4/list.length);add(id,1);beep([880],.05)}}
+        }
         bars();
       },
       until(){
-        const now=Date.now(),rage=hp<max/2;
-        if(!qte&&now>next){qte=rnd(['hit','hit','def','heal']);end=now+(rage?2200:3000);done.clear();list.forEach(i=>{if(qte==='def'&&def[i])done.add(i)});msg(Q[qte]);beep([660,990],.15,'sawtooth')}
-        if(qte&&now>end){
-          const on=list.filter(i=>conns[i]),ok=on.filter(i=>done.has(i)),part=ok.length/(on.length||1);
-          ok.forEach(i=>add(i,8));
-          if(part>=.6){const d=Math.round(60*on.length*part);hp=Math.max(0,hp-(qte==='hit'?d*2:d));if(qte==='heal')life=Math.min(100,life+15);msg('💥 GOLPE CRÍTICO!');beep([523,784,1047],.1)}
-          else{life=Math.max(0,life-(rage?24:16));combo=0;msg('❄️ O Rabugelo acertou o time!');beep([120,90],.3,'sawtooth')}
-          qte=null;next=now+(rage?1500:2800);bars();
+        const now=Date.now(),dt=Math.min(.5,(now-(last||now))/1000);last=now;
+        // energia: recarrega rápido defendendo, bem devagar parado
+        list.forEach(i=>en[i]=Math.min(6,en[i]+dt*(frozen.includes(i)?0:def[i]?2.2:.25)));
+        // o frio do Rabugelo tira vida o tempo todo, cada vez mais: curar é preciso
+        if(!final){life=Math.max(0,life-dt*[0,.3,.7,1.1][phase]*hurt);bars()}
+        const want=hp>max*.66?1:hp>max*.33?2:3;
+        if(want>phase&&!final&&!shield)setPhase(want);
+        // golpe final
+        if(!final&&!shield&&hp<=max*.1+.5){final={stage:1,t:now+4200,hit:new Set(),early:new Set()};qte=null;frozen=[];thaw=0;finals++;bars()}
+        if(final){
+          if(final.stage===1){const n=Math.ceil((final.t-now)/1000);msg(n>3?T('⚡ GOLPE FINAL! Todos juntos…','⚡ FINAL BLOW! All together…'):`⚡ ${n}…`);
+            if(now>=final.t){final.stage=2;final.t=now+1600;msg(T('⚡ AGORA!!!','⚡ NOW!!!'));beep([1047,1319,1568],.1,'square')}}
+          else if(now>=final.t){
+            const on=active(),part=on.filter(i=>final.hit.has(i)&&!final.early.has(i)).length/(on.length||1);
+            if(part>=(finals>2?.5:.7)){hp=0;on.filter(i=>final.hit.has(i)).forEach(i=>add(i,20));bars();over=true}
+            else{hp=max*.22;final=null;next=now+3000;msg(T('Ele resistiu e recuperou vida!','He resisted and healed!'));beep([150,100],.4,'sawtooth');bars()}
+          }
+        }else if(shield){
+          if(shield.left<=0){shield=null;$('#ring').className='';damage(max*.04,'#fff');msg(T('💥 Escudo quebrado!','💥 Shield broken!'));beep([523,784,1047],.1);next=now+2000;nextShield=now+17000;bars()}
+          else if(now>shield.end){shield=null;$('#ring').className='';wound(22);combo=0;msg(T('❄️ O escudo explodiu no time!','❄️ The shield blasted the team!'));next=now+2000;nextShield=now+14000;bars()}
+          else{
+            if(now>shield.change){shield.color=(shield.color+1+(Math.random()*3|0))%4;shield.change=now+2600;beep([660],.1)}
+            const c=SHIELD[shield.color];$('#ring').className='on';$('#ring').style.setProperty('--s',c[0]);
+            msg(`🔰 ${T(c[1],c[2])}! (${shield.left})`);
+          }
+        }else{
+          if(frozen.length&&now>freezeEnd){wound(7*frozen.length);frozen=[];thaw=0;msg(T('O gelo quebrou e machucou o time!','The ice cracked and hurt the team!'));bars()}
+          if(phase===3&&now>nextShield&&!qte&&!frozen.length){
+            const n=Math.max(2,Math.round(active().length*2.5));
+            shield={color:Math.random()*4|0,left:n,max:n,end:now+9500,change:now+2600};beep([300,600,900],.1);
+          }else if(phase>=2&&now>nextFreeze&&!frozen.length&&!qte&&list.length>1){
+            const k=Math.max(1,Math.floor(active().length/(phase===2?4:3)));
+            frozen=shuffle(active()).slice(0,k);thaw=0;freezeEnd=now+11000;nextFreeze=now+(phase===2?17000:14000);next=Math.max(next,now+3500);
+            msg(T('🧊 CONGELOU! Chacoalhem para soltar!','🧊 FROZEN! Shake to free them!'));beep([1568,1175,880],.12,'square');bars();
+          }
+          if(!qte&&!shield&&now>next){
+            const type=rnd(frozen.length?['hit','def']:['hit','def','def','heal']);
+            qte={type,end:now+[0,3000,2600,2200][phase]};done.clear();list.forEach(i=>{if(type==='def'&&def[i])done.add(i)});msg(Q[type]);beep([660,990],.15,'sawtooth');
+          }
+          if(qte&&now>qte.end){
+            const on=active(),ok=on.filter(i=>done.has(i)),part=ok.length/(on.length||1),type=qte.type;
+            ok.forEach(i=>add(i,6));
+            if(part>=.7){
+              if(type==='hit')damage(25*on.length*part,'#fff');else if(type==='def')damage(8*on.length*part,'#fff');else life=Math.min(100,life+12);
+              msg(type==='def'?T('🛡️ Defesa perfeita!','🛡️ Perfect defense!'):type==='heal'?T('💚 Time curado!','💚 Team healed!'):T('💥 GOLPE CRÍTICO!','💥 CRITICAL HIT!'));beep([523,784,1047],.1);
+            }else{wound([0,16,19,23][phase]);combo=0;msg(T('❄️ O Rabugelo acertou o time!','❄️ Grumpfrost hit the team!'))}
+            qte=null;next=now+[0,3200,2600,1900][phase];bars();
+          }
         }
-        return hp<=0||life<=0;
+        sync();
+        return over||life<=0;
       }
     });
+    document.querySelector('.banner')?.remove();
     const win=hp<=0;if(win)list.forEach(id=>add(id,60));
-    screen(`<div class="hero">${ICONS.boss}</div><div class="huge gold">${win?'Vitória!':'Derrota…'}</div><h2>${win?'O Natal está salvo! +60 para cada um':'O Rabugelo venceu desta vez.'}</h2>`);
-    if(win)confetti();await sleep(6000);
+    screen(`<div class="hero">${foe(win?'#94a3b8':PHASES[phase-1][1])}</div><div class="huge gold">${win?T('Vitória!','Victory!'):T('Derrota…','Defeat…')}</div><h2>${win?T('O Natal está salvo! +60 para cada um','Christmas is saved! +60 each'):T(`O Rabugelo ainda tinha ${Math.ceil(hp/max*100)}% de vida.`,`Grumpfrost still had ${Math.ceil(hp/max*100)}% health.`)}</h2>`);
+    if(win)confetti(200);await sleep(6000);
   }
 
   /* ---- 13. Batata quente ---- */
@@ -1106,13 +1357,14 @@ function host(){
         if((res[holder]||!conns[holder])&&others.length)holder=rnd(others);
       }
       beep([150,90],.5,'sawtooth');add(holder,-30);ids().filter(i=>i!==holder).forEach(i=>add(i,30));
-      screen(`<div class="huge">💥 BUM!</div><h2>Explodiu com ${esc(P(holder).name)}: −30. Os outros +30</h2>`);await sleep(4000);
+      screen(`<div class="huge">💥 BUM!</div><h2>Explodiu com ${esc(P(holder).name)}: −30. Os outros +30</h2>`);await sleep(4000);if(r<3)await recap();
     }
   }
   /* ---- 14. Reloginho da ceia ---- */
   async function stopwatch(){
     const hadMusic=musicEnabled;stopMusic();
     try{
+      let turn=0;
       for(const t of shuffle(Array.from({length:21},(_,i)=>i+5)).slice(0,3)){
         screen(`<h2>Contem de cabeça e apertem quando der</h2><div class="huge gold">${t} s</div><h1 id="cd">3</h1>`);idle('Prepare-se para contar ⏱️');
         await countdown();
@@ -1121,7 +1373,7 @@ function host(){
         const err=id=>Math.abs(res[id].t-t),rank=Object.keys(res).sort((a,b)=>err(a)-err(b));
         rank.forEach((id,i)=>add(id,Math.max(0,Math.round(100-err(id)*25))+(i?0:20)));
         screen(`<h1>Alvo: ${t} s</h1><div class="chips">${rank.map(id=>chipHtml(`${P(id).name} ${res[id].t.toFixed(1)} s`,color(id))).join('')||'<p>Ninguém apertou!</p>'}</div>`);
-        beep([660,880]);await sleep(5000);
+        beep([660,880]);await sleep(5000);if(++turn<3)await recap();
       }
     }finally{if(hadMusic)startMusic()}
   }
@@ -1138,7 +1390,7 @@ function host(){
       const res=await ask(ids(),{k:'maestro',n,title:'Sua vez!'},8+n*2);
       const good=[];
       Object.keys(res).forEach(id=>{const v=[].concat(res[id].v);let k=0;while(k<n&&v[k]===seq[k])k++;add(id,k*10+(k===n?20:0));if(k===n)good.push(id)});
-      screen(`<h1>${seq.map(m=>M[m][0]).join(' ')}</h1><h2>${good.length?'Maestros da rodada':'Desafinou geral! 😂'}</h2>${chips(good)}`);await sleep(4000);
+      screen(`<h1>${seq.map(m=>M[m][0]).join(' ')}</h1><h2>${good.length?'Maestros da rodada':'Desafinou geral! 😂'}</h2>${chips(good)}`);await sleep(4000);if(n<8)await recap();
     }
   }
   /* ---- 16. Quem da família? ---- */
@@ -1151,6 +1403,7 @@ function host(){
       const max=Math.max(0,...Object.values(votes)),top=max>1?Object.keys(votes).filter(i=>votes[i]===max):[];
       Object.keys(res).forEach(id=>{if(top.includes(list[res[id].v]))add(id,30)});
       screen(`<div class="card">${q}</div><h1>${top.length?'A família decidiu:':'Ninguém concordou!'}</h1>${chips(top)}`);beep([523,784]);await sleep(4500);
+      if(r<6)await recap();
     }
   }
 
@@ -1170,7 +1423,7 @@ function host(){
         },
         until:()=>{const o=others.filter(i=>conns[i]);return o.length&&o.every(i=>hits.includes(i))}
       });
-      screen(`<h3>Era</h3><div class="huge gold">${word}</div>${hits.length?chips(hits):'<p>Ninguém acertou 😅</p>'}`);await sleep(4500);
+      screen(`<h3>Era</h3><div class="huge gold">${word}</div>${hits.length?chips(hits):'<p>Ninguém acertou 😅</p>'}`);await sleep(4500);if(n<total-1)await recap();
     }
   }
   /* ---- 18. Quem disse isso? ---- */
@@ -1187,6 +1440,7 @@ function host(){
         hit.forEach(i=>add(i,30));add(author,10*(Object.keys(votes).length-hit.length));
         screen(`<div class="card">${text}</div><h1>Foi…</h1>${chips([author])}<p>${hit.length?'Descobriram:':'Enganou todo mundo!'}</p>${chips(hit)}`);beep([523,784]);await sleep(4500);
       }
+      if(r<2)await recap();
     }
   }
   /* ---- 19. Complete o ditado ---- */
@@ -1194,6 +1448,7 @@ function host(){
     for(let r=1;r<=8;r++){
       const [start,right,...wrong]=draw(SAYINGS),o=shuffle([right,...wrong]);
       await question(`<h3>Ditado ${r} de 8</h3><div class="card">${start}…</div>`,o,o.indexOf(right),12);
+      if(r<8)await recap();
     }
   }
   /* ---- 20. Sintonia ---- */
@@ -1213,7 +1468,7 @@ function host(){
       // em times, o ponto vale para o time inteiro
       ok.forEach(p=>(cfg.mode==='solo'?p:members(P(p[0]).u,ids())).forEach(i=>add(i,40)));
       screen(`<div class="card">${q}</div><div class="row">${pairs.map(p=>`<div class="team">${p.map(i=>`${chip(i)} ${res[i]?o[res[i].v]:'sem resposta'}`).join(' ')}${ok.includes(p)?' ✅':' ❌'}</div>`).join('')}</div>`);
-      beep(ok.length?[659,880]:[220,180]);await sleep(5000);
+      beep(ok.length?[659,880]:[220,180]);await sleep(5000);if(r<6)await recap();
     }
   }
 
@@ -1237,7 +1492,7 @@ function host(){
       const win=list.filter(id=>!rang.has(id)&&moved[id]>=15);
       win.forEach(id=>add(id,40));
       screen(`<div class="hero">${ICONS.bell}</div><h1>${win.length?'Silêncio perfeito:':'Ninguém pontuou! 🔔'}</h1>${chips(win)}${noSensor.size?'<p>Sem sensor de movimento: '+[...noSensor].map(i=>esc(P(i).name)).join(', ')+'</p>':''}`);
-      await sleep(4500);
+      await sleep(4500);if(r<5)await recap();
     }
   }
 
@@ -1262,11 +1517,17 @@ function host(){
     {key:'saying',name:'Complete o ditado',fn:saying,min:1,col:['#65a30d','#365314'],help:'Escolha o final certo do ditado. Quanto antes, mais pontos.'},
     {key:'tune',name:'Sintonia',fn:tune,min:2,col:['#db2777','#831843'],help:'A dupla responde sem conversar. Se as respostas baterem, ganha ponto.'},
     {key:'bell',name:'Sino silencioso',fn:bell,min:1,col:['#b45309','#78350f'],help:'Seu celular é um sino. Cumpra o desafio se mexendo devagar. Se sacudir, ele toca! Ficar parado não vale ponto.'},
-    {key:'boss',name:'Chefão Rabugelo',fn:boss,min:1,col:['#6d28d9','#3b0764'],help:'Todos juntos! Finja arremessar o celular para atacar (sem soltar!), incline de lado para defender e chacoalhe para curar o time.'}
+    {key:'boss',name:'Chefão Rabugelo',fn:boss,min:1,col:['#6d28d9','#3b0764'],help:T('Todos juntos! Ataquem (finja arremessar, sem soltar!), defendam para recarregar energia e chacoalhem para curar. Ele tem 3 fases!','All together! Attack (fake a throw, do not let go!), defend to recharge energy and shake to heal. He has 3 phases!')}
   ];
 }
 
 /* ================= CONTEÚDO (edite à vontade) ================= */
+const DONT={
+  frase:[['NÃO APERTE!','APERTA NÃO!','APERTE… depois','APERTEM NÃO','APERTE? Jamais!','SEGURA O DEDO!','NEM PENSE EM APERTAR','PARE!','AINDA NÃO…','DEDO PARADO!'],
+         ['APERTE!','AGORA!','VAI!','PODE APERTAR','NÃO DEIXE DE APERTAR','PROIBIDO NÃO APERTAR','APERTE SEM MEDO','MANDA VER!','SEM PENSAR, APERTE!','CLICA LOGO!']],
+  fato:[['APERTE SE GATO LATE','APERTE SE GELO É QUENTE','APERTE SE RENA BOTA OVO','APERTE SE O NATAL É EM JULHO','APERTE SE PEIXE ANDA DE BICICLETA'],
+        ['APERTE SE PEIXE NADA','APERTE SE SINO FAZ BARULHO','APERTE SE O NATAL É EM DEZEMBRO','APERTE SE CACHORRO LATE','APERTE SE NEVE É FRIA']]
+};
 const WORDS=[['Comida de Natal','Peru'],['Comida de Natal','Panetone'],['Comida de Natal','Rabanada'],['Comida de Natal','Farofa'],['Comida de Natal','Pernil'],['Comida de Natal','Salpicão'],
 ['Lugar','Praia'],['Lugar','Shopping'],['Lugar','Hospital'],['Lugar','Escola'],['Lugar','Aeroporto'],['Lugar','Igreja'],
 ['Animal','Rena'],['Animal','Cachorro'],['Animal','Galinha'],['Animal','Macaco'],['Animal','Tubarão'],
@@ -1588,6 +1849,27 @@ APERTEM NÃO~DO NOT PRESS
 NÃO DEIXE DE APERTAR~DON'T FAIL TO PRESS
 PROIBIDO NÃO APERTAR~NOT PRESSING IS FORBIDDEN
 APERTE? Jamais!~PRESS? Never!
+SEGURA O DEDO!~HOLD YOUR FINGER!
+NEM PENSE EM APERTAR~DON'T EVEN THINK OF PRESSING
+PARE!~STOP!
+AINDA NÃO…~NOT YET…
+DEDO PARADO!~FREEZE THAT FINGER!
+VAI!~GO!
+PODE APERTAR~YOU MAY PRESS
+APERTE SEM MEDO~PRESS WITHOUT FEAR
+MANDA VER!~GO FOR IT!
+SEM PENSAR, APERTE!~DON'T THINK, PRESS!
+CLICA LOGO!~TAP IT NOW!
+APERTE SE GATO LATE~PRESS IF CATS BARK
+APERTE SE GELO É QUENTE~PRESS IF ICE IS HOT
+APERTE SE RENA BOTA OVO~PRESS IF REINDEER LAY EGGS
+APERTE SE O NATAL É EM JULHO~PRESS IF CHRISTMAS IS IN JULY
+APERTE SE PEIXE ANDA DE BICICLETA~PRESS IF FISH RIDE BIKES
+APERTE SE PEIXE NADA~PRESS IF FISH SWIM
+APERTE SE SINO FAZ BARULHO~PRESS IF BELLS MAKE NOISE
+APERTE SE O NATAL É EM DEZEMBRO~PRESS IF CHRISTMAS IS IN DECEMBER
+APERTE SE CACHORRO LATE~PRESS IF DOGS BARK
+APERTE SE NEVE É FRIA~PRESS IF SNOW IS COLD
 ⚔️ TODOS ATACAR AGORA!~⚔️ EVERYONE ATTACK NOW!
 🛡️ DEFENDAM AGORA!~🛡️ DEFEND NOW!
 💚 CUREM AGORA!~💚 HEAL NOW!
