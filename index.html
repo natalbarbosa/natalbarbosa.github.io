@@ -1486,6 +1486,10 @@ AZUL~BLUE
 VERDE~GREEN
 AMARELO~YELLOW
 Toque na cor~Tap the color
+Toque na cor da~Tap the color of the
+Toque na cor do~Tap the color of the
+Controles de música~Music controls
+Volume da música~Music volume
 ESCRITA~WRITTEN
 da~of the
 TINTA~INK
@@ -1607,6 +1611,7 @@ const RX=[
  [/^(.*) precisa de pelo menos (\d+) jogadores$/,(m,g,n)=>`${tw(g)} needs at least ${n} players`],
  [/^Cabo de guerra do trenó/,'Sleigh tug of war'],[/^Corrida de trenós/,'Sleigh race'],
  [/^APERTE SE O FUNDO FOR (.*)$/,(m,c)=>'PRESS IF BACKGROUND IS '+tw(c)],[/^APERTE SE /,'PRESS IF '],
+ [/sem resposta/g,'no answer'],[/^Cor (\d+)$/,'Color $1'],
  [/^Erro de conexão/,'Connection error'],[/^(\d+)º/,'#$1']];
 const tr=t=>{const k=t.trim();if(!k)return t;const out=D[k]||RX.reduce((s,[a,b])=>s.replace(a,b),k);return out===k?t:t.replace(k,()=>out)};
 function translate(n){
