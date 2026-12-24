@@ -137,6 +137,12 @@ body:not(.phone) .lobby{gap:1.8vmin}body:not(.phone) .title svg{width:6vmin;heig
 .meter div{height:100%;width:0;background:var(--gold);transition:width .1s}
 .steer{font-size:110px;transition:transform .1s;margin-top:4vh}
 
+.many .chip{font-size:clamp(11px,1.6vmin,16px);box-shadow:none}.many{gap:.6vmin}.many .team{padding:.3vmin .6vmin}
+.track.two{display:grid;grid-template-columns:1fr 1fr;width:100%}
+
+.ties{max-width:90vw;font-size:clamp(12px,2vmin,20px);text-align:center}
+.track.two .lane-row label{width:32%;font-size:clamp(11px,1.6vmin,17px)}
+
 /* trilha sonora */
 .music-dock{position:fixed;left:14px;bottom:14px;z-index:12;display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid rgba(255,255,255,.22);border-radius:16px;background:rgba(8,18,54,.82);backdrop-filter:blur(12px);box-shadow:0 8px 26px rgba(0,0,0,.3);font-size:14px}
 .music-dock button{font-size:14px;padding:.55em .9em;border-radius:12px;box-shadow:0 3px 0 rgba(0,0,0,.3)}
@@ -388,6 +394,7 @@ const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{retur
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const PEER_OPTS=window.PEER_OPTS||{};
 const PREFIX='festa-natal-';
+const MAX_PLAYERS=30;
 const room=new URLSearchParams(location.search).get('s');
 async function wake(){try{await navigator.wakeLock.request('screen')}catch{}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake()});
@@ -433,7 +440,7 @@ function phone(){
     mine.on('open',()=>{
       conn=mine.connect(PREFIX+room,{reliable:true,serialization:'json'});
       conn.on('open',()=>{clearTimeout(retry);heard=Date.now();send({t:'join',id:me.id,name:me.name})});
-      conn.on('data',m=>{heard=Date.now();if(m.t==='view'){if(m.lang&&m.lang!==LANG){LANG=m.lang;applyLang()}view=m;render()}if(m.t==='full')show('<h2>Sala cheia (10 jogadores)</h2>')});
+      conn.on('data',m=>{heard=Date.now();if(m.t==='view'){if(m.lang&&m.lang!==LANG){LANG=m.lang;applyLang()}view=m;render()}if(m.t==='full')show('<h2>Sala cheia</h2>')});
       conn.on('close',again);
     });
     // falha no servidor de pareamento não derruba uma ligação que ainda funciona
@@ -577,7 +584,7 @@ function host(){
   const ids=()=>Object.keys(players).filter(id=>conns[id]&&conns[id].open);
   const P=id=>players[id];
   const color=id=>UNIT_COLORS[P(id).u%10];
-  const unitName=u=>{if(cfg.mode==='solo')return'';return(cfg.mode==='duo'?'Dupla ':'Time ')+UNIT_NAMES[u%10]};
+  const unitName=u=>{if(cfg.mode==='solo')return'';return(cfg.mode==='duo'?'Dupla ':'Time ')+UNIT_NAMES[u%10]+(u>9?' '+(1+(u/10|0)):'')};
   const chip=id=>chipHtml(P(id).name,color(id));
   const chips=list=>`<div class="chips">${list.map(chip).join('')}</div>`;
   const persist=()=>save('players2',players);
@@ -589,8 +596,8 @@ function host(){
   function freeUnit(skip){
     const n=u=>members(u,ids()).filter(i=>i!==skip).length;
     if(cfg.mode==='team')return n(0)<=n(1)?0:1;
-    if(cfg.mode==='duo'){for(let u=0;u<10;u++)if(n(u)===1)return u}
-    for(let u=0;u<10;u++)if(!n(u))return u;return 0;
+    if(cfg.mode==='duo'){for(let u=0;u<MAX_PLAYERS;u++)if(n(u)===1)return u}
+    for(let u=0;u<MAX_PLAYERS;u++)if(!n(u))return u;return 0;
   }
   function assign(){
     const list=shuffle(ids());
@@ -617,7 +624,7 @@ function host(){
     c.on('data',m=>{
       if(m.t==='join'){
         const fresh=!players[m.id],back=!conns[m.id];
-        if(back&&ids().length>=10){c.send({t:'full'});return}
+        if(back&&ids().length>=MAX_PLAYERS){c.send({t:'full'});return}
         if(fresh)players[m.id]={u:freeUnit(m.id),score:0};
         pid=m.id;if(conns[pid]&&conns[pid]!==c)conns[pid].close();players[pid].name=String(m.name).slice(0,12);conns[pid]=c;persist();push(pid);
         if(inMenu){refresh();beep([587,880],.09)}
@@ -661,12 +668,12 @@ function host(){
       :units(Object.keys(players)).map(u=>({n:unitName(u),s:unitScore(u),c:UNIT_COLORS[u%10],m:members(u).map(i=>P(i).name).join(', ')}));
     rows.sort((a,b)=>b.s-a.s);
     const max=Math.max(1,...rows.map(r=>r.s));
-    return{rows,html:`<div class="score">${rows.map((r,i)=>`<div class="col"><span>${i===0&&r.s>0?'👑<br>':''}${esc(r.n)}</span><span class="gold">${r.s}</span><div style="--c:${r.c};--h:${Math.max(3,r.s/max*55)}%"></div>${r.m?`<small>${esc(r.m)}</small>`:''}</div>`).join('')}</div>`};
+    return{rows,html:`<div class="score">${rows.slice(0,10).map((r,i)=>`<div class="col"><span>${i===0&&r.s>0?'👑<br>':''}${esc(r.n)}</span><span class="gold">${r.s}</span><div style="--c:${r.c};--h:${Math.max(3,r.s/max*55)}%"></div>${r.m?`<small>${esc(r.m)}</small>`:''}</div>`).join('')}</div>`};
   }
   function champion(){
     gen++;inMenu=false;clock();setMusicScene('game');
     const {rows}=board(),top=rows[0]?.s??0,win=rows.filter(r=>r.s===top).map(r=>r.n);
-    screen(`<div class="hero">${HAT}</div><h3>Grande campeão da noite</h3><div class="huge gold">${esc(win.join(LANG==='en'?' & ':' e ')||'-')}</div>${board().html}`);
+    screen(`<div class="hero">${HAT}</div><h3>Grande campeão da noite</h3>${win.length>3?`<div class="huge gold">${LANG==='en'?win.length+'-way tie!':'Empate entre '+win.length+'!'}</div><p class="ties">${esc(win.join(' · '))}</p>`:`<div class="huge gold">${esc(win.join(LANG==='en'?' & ':' e ')||'-')}</div>`}${board().html}`);
     confetti(220);beep([523,659,784,1047,784,1047],.16);
   }
 
@@ -711,9 +718,10 @@ function host(){
   function refresh(){
     if(!$('#people'))return;
     const list=ids();
-    $('#count').textContent=`${list.length}/10 na sala`;
+    $('#count').textContent=`${list.length}/${MAX_PLAYERS} na sala`;
     $('#people').innerHTML=!list.length?'<p>Esperando a galera chegar…</p>':cfg.mode==='solo'?list.map(chip).join(''):units(list).map(u=>`<div class="team" style="border-color:${UNIT_COLORS[u%10]}">${members(u,list).map(chip).join('')}</div>`).join('');
     $('#mix').hidden=cfg.mode==='solo';
+    $('#people').classList.toggle('many',list.length>12);
     app.querySelectorAll('[data-g]').forEach(b=>b.classList.toggle('off',!locked(GAMES[b.dataset.g])&&!!blocked(GAMES[b.dataset.g])));
   }
   const blocked=g=>locked(g)?`Joguem mais ${NEED-played} jogo(s) para destravar`:ids().length<g.min?`${g.name} precisa de pelo menos ${g.min} jogadores`:['mash','eggnog'].includes(g.key)&&units().length<2?'Precisa de pelo menos 2 times para disputar':'';
@@ -780,7 +788,7 @@ function host(){
       const q=draw(PROMPTS),list=ids();
       screen(`<h3>Rodada ${r} de 3</h3><div class="card">${q}</div><p>Escrevam no celular. É anônimo!</p>`);
       const res=await ask(list,{k:'text',title:'Sua resposta',text:q},60);
-      const answers=shuffle(Object.keys(res).map(id=>({id,n:0,text:String(res[id].v).slice(0,80)})));
+      const answers=shuffle(Object.keys(res).map(id=>({id,n:0,text:String(res[id].v).slice(0,80)}))).slice(0,12);
       if(answers.length<2){screen('<h2>Respostas insuficientes</h2>');await sleep(3000);continue}
       const grid=f=>`<div class="answers">${answers.map((a,i)=>`<div class="card">${f(a,i)}</div>`).join('')}</div>`;
       screen(`<h2>${q}</h2>${grid(a=>esc(a.text))}`);
@@ -882,7 +890,7 @@ function host(){
       const col=u=>UNIT_COLORS[u%10],goal=55;
       const field=tug?`<div class="row"><h2>${teams.map(u=>`<span class="chip" style="--c:${col(u)};padding-left:.9em">${esc(label(u))}</span>`).join(' ⚔️ ')}</h2></div>
           <div class="tug" id="field" style="--c0:${col(teams[0])};--c1:${col(teams[1])}"><div class="mid"></div><div class="rope"></div><div class="sled">${sled('#ef233c')}</div></div>`
-        :`<div class="track" id="field">${teams.map(u=>`<div class="lane-row" style="--c:${col(u)};--h:${Math.min(12,60/teams.length)}vh"><label>${esc(label(u))}</label><div class="lane"><div class="runner">${sled(col(u))}</div></div></div>`).join('')}</div>`;
+        :`<div class="track${teams.length>10?' two':''}" id="field">${teams.map(u=>`<div class="lane-row" style="--c:${col(u)};--h:${Math.min(12,60/(teams.length>10?Math.ceil(teams.length/2):teams.length))}vh"><label>${esc(label(u))}</label><div class="lane"><div class="runner">${sled(col(u))}</div></div></div>`).join('')}</div>`;
       screen(`<h2>${tug?'Cabo de guerra do trenó':'Corrida de trenós'} · ${r} de 3</h2>${field}<div class="huge gold" id="cd">3</div>`);
       idle('Prepare o dedo! 👆');
       for(let i=3;i>0;i--){$('#cd').textContent=i;beep([440],.15);await sleep(1000)}
@@ -1385,7 +1393,7 @@ Próximo jogo~Next game
 Grande campeão da noite~Champion of the night
 Conectando…~Connecting…
 Se demorar, confira se está no mesmo Wi-Fi do tablet.~If it takes long, check you're on the same Wi-Fi as the tablet.
-Sala cheia (10 jogadores)~Room is full (10 players)
+Sala cheia~Room is full
 Olhe para a TV~Look at the TV
 Olhe para a TV 👀~Look at the TV 👀
 Aguardando o próximo jogo 🎁~Waiting for the next game 🎁
@@ -1595,7 +1603,7 @@ const RX=[
  [/^Explodiu com (.*): −30\. Os outros \+30$/,'It blew up on $1: −30. Everyone else +30'],
  [/^Aperte em (\d+) segundos$/,'Press at $1 seconds'],[/^Alvo:/,'Target:'],
  [/^O time levou (\d+) de dano! Chacoalhem para curar!$/,'The team took $1 damage! Shake to heal!'],
- [/(\d+)\/10 na sala/,'$1/10 in the room'],[/^Joguem mais (\d+) jogo\(s\) para destravar$/,'Play $1 more game(s) to unlock'],
+ [/(\d+)\/30 na sala/,'$1/30 in the room'],[/^Joguem mais (\d+) jogo\(s\) para destravar$/,'Play $1 more game(s) to unlock'],
  [/^(.*) precisa de pelo menos (\d+) jogadores$/,(m,g,n)=>`${tw(g)} needs at least ${n} players`],
  [/^Cabo de guerra do trenó/,'Sleigh tug of war'],[/^Corrida de trenós/,'Sleigh race'],
  [/^APERTE SE O FUNDO FOR (.*)$/,(m,c)=>'PRESS IF BACKGROUND IS '+tw(c)],[/^APERTE SE /,'PRESS IF '],
