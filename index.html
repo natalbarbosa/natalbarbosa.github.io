@@ -8,7 +8,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Lilita+One&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<meta name="color-scheme" content="only light">
 <style>
+:root{color-scheme:only light}
 :root{--ink:#14213d;--cream:#fff8e7;--gold:#ffd166;--red:#ef476f;--green:#06d6a0;--blue:#3a86ff;--glass:rgba(255,255,255,.1);--edge:rgba(255,255,255,.18)}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html{background:#0b1437}
@@ -34,7 +36,7 @@ button:active{transform:translateY(5px);box-shadow:0 1px 0 rgba(0,0,0,.3)}
 .b-blue{background:var(--blue)}.b-green{background:#05a67c}.b-ghost{background:var(--glass);box-shadow:inset 0 0 0 1px var(--edge)}
 .b-go{background:linear-gradient(#ffb703,#fb8500);font-size:clamp(22px,4vmin,44px);animation:pulse 1.6s infinite}
 input{width:100%;font-size:22px;padding:.8em 1em;color:var(--ink);background:var(--cream);user-select:text;text-align:center;box-shadow:inset 0 3px 8px rgba(0,0,0,.15)}
-.panel{background:var(--glass);border:1px solid var(--edge);border-radius:28px;padding:2.2vmin;backdrop-filter:blur(10px);box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.panel{background:var(--glass);border:1px solid var(--edge);border-radius:28px;padding:2.2vmin;box-shadow:0 20px 50px rgba(0,0,0,.25)}
 .card{background:var(--cream);color:var(--ink);border-radius:24px;padding:2.4vmin 3vmin;width:min(96%,1000px);font-weight:600;font-size:clamp(19px,3.6vmin,40px);box-shadow:0 10px 0 rgba(0,0,0,.2)}
 .card small{display:block;font-weight:500;opacity:.6;font-size:.55em}
 .chips{display:flex;flex-wrap:wrap;gap:1vmin;justify-content:center}
@@ -156,6 +158,9 @@ body.phone .music-dock{display:none}
 }
 #lang{position:fixed;right:14px;bottom:14px;z-index:12;font-size:14px;padding:.55em .9em;border-radius:12px;background:#14204f}
 body:not(:has(.lobby)) #lang{display:none}
+.music-dock{gap:6px!important;padding:5px 7px!important;border-radius:12px!important}
+.music-dock button{font-size:11px!important;padding:.4em .7em!important}
+.music-volume{font-size:0!important}.music-volume input{width:56px!important;height:14px!important}.music-scene{display:none}
 </style>
 </head>
 <body>
@@ -313,7 +318,8 @@ function scheduleMusicStep(track,step,time){
 function musicTick(){
   if(!musicEnabled||!actx)return;
   const track=musicTracks[musicScene],stepLength=60/track.bpm/2;
-  while(musicNext<actx.currentTime+.18){
+  if(musicNext<actx.currentTime)musicNext=actx.currentTime+.05;
+  while(musicNext<actx.currentTime+.6){
     scheduleMusicStep(track,musicStep,musicNext);
     musicNext+=stepLength;musicStep=(musicStep+1)%32;
   }
@@ -330,7 +336,7 @@ function startMusic(){
   musicGain.gain.setValueAtTime(musicGain.gain.value,actx.currentTime);
   musicGain.gain.linearRampToValueAtTime(musicVolume,actx.currentTime+.7);
   clearInterval(musicTimer);musicStep=0;musicNext=actx.currentTime+.08;
-  musicTick();musicTimer=setInterval(musicTick,35);updateMusicUI();
+  musicTick();musicTimer=setInterval(musicTick,100);updateMusicUI();
 }
 function stopMusic(){
   musicEnabled=false;
@@ -345,7 +351,7 @@ function setMusicScene(scene){
     musicGain.gain.cancelScheduledValues(actx.currentTime);
     musicGain.gain.setTargetAtTime(musicVolume*.12,actx.currentTime,.04);
     clearInterval(musicTimer);musicStep=0;musicNext=actx.currentTime+.16;
-    musicTimer=setInterval(musicTick,35);
+    musicTimer=setInterval(musicTick,100);
     setTimeout(()=>{if(musicEnabled&&musicGain&&actx){musicGain.gain.cancelScheduledValues(actx.currentTime);musicGain.gain.setTargetAtTime(musicVolume,actx.currentTime,.3)}},180);
   }
 }
@@ -501,10 +507,9 @@ function phone(){
       const icon=add('<div class="steer">⚔️</div>'),info=add('<p>Arremesse sem soltar: ataca<br>Incline de lado: defende<br>Chacoalhe: cura</p>');
       const pad=add('<div class="stack"><button style="--c:#e63946">⚔️ Atacar</button><button>🛡️ Defender</button><button style="--c:#05a67c">💚 Curar</button></div>');
       const seq=v.seq,[a,d,h]=pad.children;let shield=false,sent=false,spike=0,from=S.shakes,mark=S.shakes,since=Date.now(),busy=0;
-      const act=(k,e)=>{if(Date.now()<busy)return;busy=Date.now()+700;icon.textContent=e;navigator.vibrate?.(40);send({t:'a',seq,v:k})};
+      const act=(k,e)=>{if(Date.now()<busy)return;busy=Date.now()+450;icon.textContent=e;navigator.vibrate?.(40);send({t:'a',seq,v:k})};
       a.onpointerdown=()=>act('hit','⚔️');h.onpointerdown=()=>act('heal','💚');
-      d.onpointerdown=()=>shield=true;d.onpointerup=d.onpointerleave=d.onpointercancel=()=>shield=false;
-      pad.hidden=true;setTimeout(()=>{if(!S.motion)pad.hidden=false},1500);
+      d.onpointerdown=()=>{shield=true;setTimeout(()=>shield=false,1200)};
       S.peak=0;
       const iv=setInterval(()=>{if(view.seq!==seq)return clearInterval(iv);
         const now=Date.now(),peak=S.peak;S.peak=0;
@@ -529,25 +534,14 @@ function phone(){
       iv=setInterval(()=>{if(view.seq!==seq)return clearInterval(iv);if(base!==null&&S.shakes-base>=4)pass()},100);
     }
     if(v.k==='maestro'){
-      const icon=add('<div class="steer">🎼</div>'),info=add(`<p>0 de ${v.n}</p>`);
-      const pad=add('<div class="stack"><button>⬅️ Esquerda</button><button>➡️ Direita</button><button style="--c:#05a67c">📳 Chacoalha</button></div>');
-      const seq=v.seq,got=[],E=['⬅️','➡️','📳'];let ready=true,held=0,mark=S.shakes,since=Date.now(),busy=0,iv;
-      const move=m=>{got.push(m);icon.textContent=E[m];info.textContent=`${got.length} de ${v.n}`;navigator.vibrate?.(40);busy=Date.now()+700;
-        if(got.length===v.n){clearInterval(iv);answer(got);done()}};
-      [...pad.children].forEach((b,i)=>b.onpointerdown=()=>move(i));
-      pad.hidden=true;setTimeout(()=>{if(!S.motion)pad.hidden=false},1500);
-      iv=setInterval(()=>{if(view.seq!==seq)return clearInterval(iv);
-        const now=Date.now();
-        if(now<busy){mark=S.shakes;held=0;return}
-        if(now-since>1200){since=now;mark=S.shakes}
-        if(S.shakes-mark>=4){mark=S.shakes;return move(2)}
-        if(!S.tilt)return;
-        if(Math.abs(S.gamma)<20){ready=true;held=0}
-        else if(ready&&Math.abs(S.gamma)>40&&++held>3){ready=false;held=0;move(S.gamma<0?0:1)}
-      },80);
+      const icon=add('<div class="steer">🎼</div>'),info=add(`<p>0 de ${v.n}</p>`),got=[],E=['⬆️','⬇️','⬅️','➡️'];
+      const pad=add('<div class="baubles">'+E.map((e,i)=>`<button style="--c:${['#e63946','#1d6fe0','#05a67c','#e08a00'][i]}">${e}</button>`).join('')+'</div>');
+      [...pad.children].forEach((b,i)=>b.onpointerdown=()=>{if(got.length>=v.n)return;got.push(i);icon.textContent=E[i];info.textContent=`${got.length} de ${v.n}`;navigator.vibrate?.(30);
+        if(got.length===v.n){answer(got);done()}});
     }
     if(v.k==='draw'){
       const cv=add('<canvas id="pad" width="600" height="600"></canvas>'),x=cv.getContext('2d');
+      const white=()=>{x.fillStyle='#fff';x.fillRect(0,0,600,600)};white();
       let color=PAINT[0],size=7,erase=false,last=null;
       const tools=add('<div class="tools"></div>'),sizes=add('<div class="tools"></div>');
       const btn=(box,label,cls,fn,col)=>{const b=document.createElement('button');b.textContent=label;b.className=cls;if(col)b.style.setProperty('--c',col);b.onclick=()=>fn(b);box.append(b);return b};
@@ -555,7 +549,7 @@ function phone(){
       PAINT.forEach((col,i)=>{const b=btn(tools,'','',b=>{color=col;erase=false;mark(tools,b);eraser.classList.remove('on')},col);b.setAttribute('aria-label','Cor '+(i+1));if(!i)b.classList.add('on')});
       [['Fino',7],['Médio',16],['Grosso',32]].forEach(([n,s],i)=>{const b=btn(sizes,n,'wide'+(i?'':' on'),b=>{size=s;sizes.querySelectorAll('.sz').forEach(e=>e.classList.remove('on'));b.classList.add('on')});b.classList.add('sz')});
       const eraser=btn(sizes,'🧽 Borracha','wide',b=>{erase=true;tools.querySelectorAll('.on').forEach(e=>e.classList.remove('on'));b.classList.add('on')});
-      btn(sizes,'Limpar','wide',()=>{x.clearRect(0,0,600,600);send({t:'clear',seq:v.seq})});
+      btn(sizes,'Limpar','wide',()=>{white();send({t:'clear',seq:v.seq})});
       const pos=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height].map(n=>Math.round(n*1000)/1000)};
       const line=(a,b)=>{const s=[...a,...b,erase?'#ffffff':color,erase?Math.max(36,size*2):size];stroke(x,s);send({t:'d',seq:v.seq,s})};
       cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);last=pos(e);line(last,last)};
@@ -810,10 +804,10 @@ function host(){
       if(!conns[artist])continue;
       const word=draw(DRAWINGS),others=ids().filter(i=>i!==artist);
       screen(`<div class="row"><h3>Desenho ${n+1} de ${total}</h3>${chip(artist)}</div><canvas class="tv-canvas" width="600" height="600"></canvas><div class="hint">${word.replace(/[^\s-]/g,'_')}</div><div class="chips" id="hits"></div>`);
-      const x=app.querySelector('canvas').getContext('2d'),hits=[];
+      const x=app.querySelector('canvas').getContext('2d'),hits=[],white=()=>{x.fillStyle='#fff';x.fillRect(0,0,600,600)};white();
       await ask([artist,...others],id=>id===artist?{k:'draw',title:'Desenhe: '+word}:{k:'text',multi:true,title:'O que é o desenho?'},80,{
         onDraw(m){
-          if(m.t==='clear')x.clearRect(0,0,600,600);
+          if(m.t==='clear')white();
           if(m.t==='d'&&/^#[0-9a-f]{6}$/i.test(m.s[4]))stroke(x,m.s);
         },
         onAnswer(id,v,t){
@@ -852,13 +846,13 @@ function host(){
   }
   /* ---- 5. Memória ---- */
   async function memory(){
-    for(let r=1;r<=4;r++){
-      await shout('Memorize!',`Rodada ${r} de 4`);
-      const kinds=shuffle(PICS.map((_,i)=>i)).slice(0,3+(r>2)),counts=kinds.map(()=>2+(Math.random()*(r>2?3:4)|0));
+    for(let r=1;r<=5;r++){
+      await shout('Memorize!',`Rodada ${r} de 5`);
+      const kinds=shuffle(PICS.map((_,i)=>i)).slice(0,4+(r>2)),counts=kinds.map(()=>2+(Math.random()*4|0));
       const items=shuffle(kinds.flatMap((k,i)=>Array(counts[i]).fill(k)));
       screen(`<div class="pics">${items.map((k,i)=>`<div style="animation-delay:${i*.03}s">${pic(k)}</div>`).join('')}</div>`);
       idle('Memorize a TV! 👀');
-      for(let left=8-r*.6;left>0;left-=.1){clock(left,8-r*.6);await sleep(100)}
+      for(let left=6.5-r*.6;left>0;left-=.1){clock(left,6.5-r*.6);await sleep(100)}
       clock();
       const i=Math.random()*kinds.length|0,n=counts[i],k=kinds[i];
       const low=Math.max(0,n-(Math.random()*4|0)),o=[0,1,2,3].map(d=>String(low+d));
@@ -867,16 +861,16 @@ function host(){
   }
   /* ---- 6. Caça às cores ---- */
   async function colors(){
-    const C=[['VERMELHO','#ef233c'],['AZUL','#2f7bff'],['VERDE','#16b364'],['AMARELO','#ffd60a']];
-    for(let r=1;r<=8;r++){
-      const [word,ink]=shuffle(C),byWord=r>4&&Math.random()<.5,target=byWord?word:ink;
-      screen(`<h3>Rodada ${r} de 8</h3><h1>Toque na cor ${byWord?'<span class="gold">ESCRITA</span>':'da <span class="gold">TINTA</span>'}</h1><div class="signal" style="--c:#10183f"><div class="huge" style="color:${ink[1]}">${word[0]}</div></div>`);
-      const opts=shuffle(C);
-      const res=await ask(ids(),{k:'choice',baubles:true,options:opts.map(c=>({label:c[0],color:c[1]}))},6);
+    const C=[['VERMELHO','#ef233c'],['AZUL','#2f7bff'],['VERDE','#16b364'],['AMARELO','#ffd60a'],['ROXO','#9d4edd'],['LARANJA','#fb8500']];
+    for(let r=1;r<=10;r++){
+      const [word,ink,bg,extra]=shuffle(C),mode=rnd([0,1,2]),target=[word,ink,bg][mode];
+      screen(`<h3>Rodada ${r} de 10</h3><h1>Toque na cor ${['<span class="gold">ESCRITA</span>','da <span class="gold">TINTA</span>','do <span class="gold">FUNDO</span>'][mode]}</h1><div class="signal" style="--c:${bg[1]}"><div class="huge" style="color:${ink[1]};-webkit-text-stroke:.05em #fff;paint-order:stroke fill">${word[0]}</div></div>`);
+      const opts=shuffle([word,ink,bg,extra]);
+      const res=await ask(ids(),{k:'choice',baubles:true,options:opts.map(c=>({label:c[0],color:c[1]}))},5);
       const ok=Object.keys(res).filter(id=>opts[res[id].v]===target).sort((a,b)=>res[a].t-res[b].t);
-      ok.forEach(id=>add(id,speed(res[id].t,6)));
+      ok.forEach(id=>add(id,speed(res[id].t,5)));
       screen(`<div class="signal" style="--c:${target[1]}"><div class="huge" style="text-shadow:0 4px 12px #0008">${target[0]}</div></div>${ok.length?chips(ok):'<h2>Todo mundo caiu!</h2>'}`);
-      beep(ok.length?[659,880]:[220,180]);await sleep(2800);
+      beep(ok.length?[659,880]:[220,180]);await sleep(2200);
     }
   }
   /* ---- 7. Mash Button ---- */
@@ -918,20 +912,25 @@ function host(){
   /* ---- 8. Não aperte! ---- */
   async function dont(){
     const G='#16b364',R='#ef233c',B='#2f7bff';
-    const signals=[['APERTE!',1,G],['APERTE!',1,G],['APERTE!',1,R],['AGORA!',1,G],['NÃO APERTE!',0,R],['NÃO APERTE!',0,G],['APERTA NÃO!',0,B],['APERTE… depois',0,G]];
-    for(let r=1;r<=10;r++){
-      screen(`<h3>Rodada ${r} de 10</h3><div class="hero">${ICONS.dont}</div><h1>Atenção…</h1>`);idle('Atenção… 👀');
-      await sleep(1500+Math.random()*2500);
-      const [text,should,col]=rnd(signals);
-      screen(`<div class="signal" style="--c:${col}"><div class="huge">${text}</div></div>`);
+    const names=[['VERDE',G],['VERMELHO',R],['AZUL',B]];
+    const simple=[['APERTE!',1,G],['APERTE!',1,R],['AGORA!',1,B],['NÃO APERTE!',0,R],['NÃO APERTE!',0,G],['APERTA NÃO!',0,B],['APERTE… depois',0,G],['APERTEM NÃO',0,G],['NÃO DEIXE DE APERTAR',1,R],['PROIBIDO NÃO APERTAR',1,B],['APERTE? Jamais!',0,G]];
+    const trick=()=>{const k=rnd([0,1,2]);
+      if(k===0){const a=2+Math.random()*8|0,b=2+Math.random()*8|0,ok=Math.random()<.5?1:0;return[`APERTE SE ${a}+${b}=${a+b+(ok?0:rnd([-1,1,2]))}`,ok,rnd([G,R,B])]}
+      if(k===1){const said=rnd(names),real=Math.random()<.5?said:rnd(names);return[`APERTE SE O FUNDO FOR ${said[0]}`,said===real?1:0,real[1]]}
+      return rnd(simple)};
+    for(let r=1;r<=12;r++){
+      screen(`<h3>Rodada ${r} de 12</h3><div class="hero">${ICONS.dont}</div><h1>Atenção…</h1>`);idle('Atenção… 👀');
+      await sleep(600+Math.random()*2400);
+      const [text,should,col]=r<3?rnd(simple):trick(),long=text.length>14;
+      screen(`<div class="signal" style="--c:${col}"><div class="huge" style="${long?'font-size:clamp(34px,9vmin,110px)':''}">${text}</div></div>`);
       beep([600],.15);
-      const list=ids();
-      const res=await ask(list,{k:'press'},3,{until:()=>false,onAnswer(id,v,t,res){if(!res[id])res[id]={t}}});
+      const list=ids(),secs=(long?3:2)-r*.06;
+      const res=await ask(list,{k:'press'},secs,{quiet:true,until:()=>false,onAnswer(id,v,t,res){if(!res[id])res[id]={t}}});
       const pressed=Object.keys(res).sort((a,b)=>res[a].t-res[b].t);
-      if(should)pressed.forEach((id,i)=>add(id,Math.max(20,60-i*10)));
+      if(should){pressed.forEach((id,i)=>add(id,Math.max(20,60-i*10)));list.filter(i=>!res[i]).forEach(i=>add(i,-20))}
       else{pressed.forEach(id=>add(id,-40));list.filter(i=>!res[i]).forEach(i=>add(i,20))}
       screen(`<h1>${should?'Mais rápidos':pressed.length?'Caíram na pegadinha 😂':'Ninguém caiu!'}</h1>${chips(pressed)}`);
-      await sleep(2600);
+      await sleep(2000);
     }
   }
 
@@ -1047,31 +1046,37 @@ function host(){
 
   /* ---- 12. Chefão cooperativo ---- */
   async function boss(){
-    const list=ids(),max=250*list.length,def={},fx={};
-    let hp=max,life=100,warn=0,next=Date.now()+9000;
-    screen(`<h2>O Rabugelo quer congelar o Natal!</h2><div class="hero" id="foe">${ICONS.boss}</div><div class="meter"><div id="hp" style="width:100%;background:var(--red)"></div></div><h3>Vida do time</h3><div class="meter"><div id="life" style="width:100%;background:var(--green)"></div></div><h1 id="msg">Preparem-se…</h1><div class="huge gold" id="cd">3</div>`);
+    const list=ids(),max=1000*list.length,def={},fx={},done=new Set();
+    let hp=max,life=100,qte=null,end=0,next=Date.now()+5000,combo=0;
+    screen(`<h2>O Rabugelo quer congelar o Natal!</h2><div class="hero" id="foe">${ICONS.boss}</div><div class="meter"><div id="hp" style="width:100%;background:var(--red)"></div></div><h3>Vida do time</h3><div class="meter"><div id="life" style="width:100%;background:var(--green)"></div></div><h2 class="gold" id="combo">Preparem-se…</h2><h1 id="msg">Preparem-se…</h1><div class="huge gold" id="cd">3</div>`);
     idle('Segure firme, sem soltar! ⚔️');await countdown();
-    const msg=t=>$('#msg').textContent=t,bars=()=>{$('#hp').style.width=hp/max*100+'%';$('#life').style.width=life+'%'};
-    msg('Ataquem!');
-    await ask(list,{k:'boss',title:'Derrotem o Rabugelo!'},120,{
+    const Q={hit:'⚔️ TODOS ATACAR AGORA!',def:'🛡️ DEFENDAM AGORA!',heal:'💚 CUREM AGORA!'};
+    const msg=t=>$('#msg').textContent=t,bars=()=>{$('#hp').style.width=hp/max*100+'%';$('#life').style.width=life+'%';$('#combo').textContent=`COMBO ${combo}`};
+    msg('Ataquem!');bars();
+    await ask(list,{k:'boss',title:'Derrotem o Rabugelo!'},90,{
       onAnswer(id,v){
         const now=Date.now();
-        if(v==='def'||v==='off'){def[id]=v==='def';return}
-        if(now-(fx[id]||0)<600||def[id])return;fx[id]=now;
-        if(v==='hit'){hp=Math.max(0,hp-10);add(id,2);beep([220],.06,'square');$('#foe').animate([{transform:'translateX(-3vmin)'},{transform:'translateX(3vmin)'},{transform:'none'}],200)}
-        if(v==='heal'&&life<100){life=Math.min(100,life+2+10/list.length);add(id,2);beep([880],.06)}
+        if(v==='def'||v==='off'){def[id]=v==='def';if(def[id]&&qte==='def')done.add(id);return}
+        if(now-(fx[id]||0)<400)return;fx[id]=now;
+        if(qte===v)done.add(id);
+        if(v==='hit'){
+          // cada ataque vale um golpe triplo
+          [0,130,260].forEach((d,i)=>setTimeout(()=>beep([220+i*110],.05,'square'),d));
+          hp=Math.max(0,hp-12);combo+=3;add(id,2);
+          $('#foe')?.animate([{transform:'translateX(-3vmin)'},{transform:'translateX(3vmin)'},{transform:'translateX(-2vmin)'},{transform:'none'}],300);
+        }
+        if(v==='heal'&&life<100){life=Math.min(100,life+1+6/list.length);add(id,2);beep([880],.06)}
         bars();
       },
       until(){
-        const now=Date.now();
-        if(!warn&&now>next){warn=now+3000;msg('🛡️ LÁ VEM GOLPE! INCLINEM!');beep([300,250],.25,'sawtooth')}
-        if(warn&&now>warn){
-          const on=list.filter(id=>conns[id]),safe=on.filter(id=>def[id]);
-          safe.forEach(id=>add(id,8));
-          const dmg=Math.round(35*(1-safe.length/(on.length||1)));
-          life=Math.max(0,life-dmg);bars();beep([120,90],.3,'sawtooth');
-          msg(dmg?`O time levou ${dmg} de dano! Chacoalhem para curar!`:'Defesa perfeita! Ataquem!');
-          warn=0;next=now+6000+Math.random()*3000;
+        const now=Date.now(),rage=hp<max/2;
+        if(!qte&&now>next){qte=rnd(['hit','hit','def','heal']);end=now+(rage?2200:3000);done.clear();list.forEach(i=>{if(qte==='def'&&def[i])done.add(i)});msg(Q[qte]);beep([660,990],.15,'sawtooth')}
+        if(qte&&now>end){
+          const on=list.filter(i=>conns[i]),ok=on.filter(i=>done.has(i)),part=ok.length/(on.length||1);
+          ok.forEach(i=>add(i,8));
+          if(part>=.6){const d=Math.round(60*on.length*part);hp=Math.max(0,hp-(qte==='hit'?d*2:d));if(qte==='heal')life=Math.min(100,life+15);msg('💥 GOLPE CRÍTICO!');beep([523,784,1047],.1)}
+          else{life=Math.max(0,life-(rage?24:16));combo=0;msg('❄️ O Rabugelo acertou o time!');beep([120,90],.3,'sawtooth')}
+          qte=null;next=now+(rage?1500:2800);bars();
         }
         return hp<=0||life<=0;
       }
@@ -1114,14 +1119,14 @@ function host(){
   }
   /* ---- 15. Maestro natalino ---- */
   async function maestro(){
-    const M=[['⬅️','ESQUERDA','#e63946'],['➡️','DIREITA','#1d6fe0'],['📳','CHACOALHA','#05a67c']],seq=[rnd([0,1,2])];
-    for(let n=2;n<=6;n++){
-      seq.push(rnd([0,1,2]));idle('Decore os movimentos 🎼');
+    const M=[['⬆️','CIMA','#e63946'],['⬇️','BAIXO','#1d6fe0'],['⬅️','ESQUERDA','#05a67c'],['➡️','DIREITA','#e08a00']],seq=[rnd([0,1,2,3]),rnd([0,1,2,3])];
+    for(let n=3;n<=8;n++){
+      seq.push(rnd([0,1,2,3]));idle('Decore os movimentos 🎼');
       for(const [i,m] of seq.entries()){
-        screen(`<h3>${i+1} de ${n}</h3><div class="signal" style="--c:${M[m][2]}"><div class="huge">${M[m][0]}</div><h1>${M[m][1]}</h1></div>`);beep([440+m*180],.2);await sleep(1200);
+        screen(`<h3>${i+1} de ${n}</h3><div class="signal" style="--c:${M[m][2]}"><div class="huge">${M[m][0]}</div><h1>${M[m][1]}</h1></div>`);beep([440+m*150],.2);await sleep(850);
         screen('<div class="huge">…</div>');await sleep(250);
       }
-      screen('<h1>Repitam no celular!</h1><p>Volte o celular ao meio entre um movimento e outro</p>');
+      screen('<h1>Repitam no celular!</h1><p>Toquem as setas na mesma ordem</p>');
       const res=await ask(ids(),{k:'maestro',n,title:'Sua vez!'},8+n*2);
       const good=[];
       Object.keys(res).forEach(id=>{const v=[].concat(res[id].v);let k=0;while(k<n&&v[k]===seq[k])k++;add(id,k*10+(k===n?20:0));if(k===n)good.push(id)});
@@ -1216,7 +1221,7 @@ function host(){
         onAnswer(id,v){
           v=+v;if(v<0){noSensor.add(id);return}
           if(v>.4)moved[id]=(moved[id]||0)+1;
-          if(v>4&&Date.now()-start>1000&&!rang.has(id)){rang.add(id);beep([1568,1319,1568],.1);$('#rang').innerHTML=chips([...rang])}
+          if(v>2.2&&Date.now()-start>1000&&!rang.has(id)){rang.add(id);beep([1568,1319,1568],.1);$('#rang').innerHTML=chips([...rang])}
         },
         until:()=>false
       });
@@ -1242,7 +1247,7 @@ function host(){
     {key:'statue',name:'Estátua de gelo',fn:statue,min:2,col:['#2a9fd6','#14577a'],help:'Só ganha ponto quem dança. Quando a música parar, ninguém se mexe, senão perde os pontos da rodada!'},
     {key:'potato',name:'Batata quente',fn:potato,min:3,col:['#dc2626','#7c2d12'],help:'O presente-bomba está em um celular. Chacoalhe para passar antes que exploda!'},
     {key:'stopwatch',name:'Reloginho da ceia',fn:stopwatch,min:1,col:['#0f766e','#134e4a'],help:'Contem os segundos de cabeça e apertem na hora certa. Sem relógio!'},
-    {key:'maestro',name:'Maestro natalino',fn:maestro,min:1,col:['#be185d','#701a45'],help:'Decore a sequência na TV e repita: incline para os lados ou chacoalhe.'},
+    {key:'maestro',name:'Maestro natalino',fn:maestro,min:1,col:['#be185d','#701a45'],help:'Decore a sequência na TV e repita tocando as setas no celular.'},
     {key:'who',name:'Quem da família…?',fn:who,min:3,col:['#4f46e5','#312e81'],help:'Votem em quem mais combina. Ganha ponto quem votar com a maioria.'},
     {key:'mime',name:'Mímica secreta',fn:mime,min:2,col:['#ca8a04','#713f12'],help:'Um faz a mímica da palavra secreta. Os outros digitam o palpite no celular.'},
     {key:'said',name:'Quem disse isso?',fn:said,min:3,col:['#0284c7','#0c4a6e'],help:'Todos respondem em segredo. Depois descubram quem escreveu cada resposta.'},
@@ -1434,7 +1439,7 @@ Incline o celular para mover o seu trenó. Presente +10, estrela +30, carvão �
 Só ganha ponto quem dança. Quando a música parar, ninguém se mexe, senão perde os pontos da rodada!~Only dancers score. When the music stops, freeze or lose the round!
 O presente-bomba está em um celular. Chacoalhe para passar antes que exploda!~One phone holds the gift bomb. Shake to pass it before it blows!
 Contem os segundos de cabeça e apertem na hora certa. Sem relógio!~Count the seconds in your head and press on time. No clocks!
-Decore a sequência na TV e repita: incline para os lados ou chacoalhe.~Memorize the moves and repeat them: tilt sideways or shake.
+Decore a sequência na TV e repita tocando as setas no celular.~Memorize the moves and tap the arrows in the same order.
 Votem em quem mais combina. Ganha ponto quem votar com a maioria.~Vote for who fits best. Vote with the majority to score.
 Um faz a mímica da palavra secreta. Os outros digitam o palpite no celular.~One acts out the secret word. The others type their guesses.
 Todos respondem em segredo. Depois descubram quem escreveu cada resposta.~Everyone answers in secret. Then guess who wrote each one.
@@ -1560,6 +1565,22 @@ Segure o sino com cuidado 🔔~Hold the bell carefully 🔔
 Não deixe o sino tocar!~Don't let the bell ring!
 Silêncio perfeito:~Perfectly quiet:
 Ninguém pontuou! 🔔~Nobody scored! 🔔
+ROXO~PURPLE
+LARANJA~ORANGE
+FUNDO~BACKGROUND
+do~of the
+CIMA~UP
+BAIXO~DOWN
+Toquem as setas na mesma ordem~Tap the arrows in the same order
+APERTEM NÃO~DO NOT PRESS
+NÃO DEIXE DE APERTAR~DON'T FAIL TO PRESS
+PROIBIDO NÃO APERTAR~NOT PRESSING IS FORBIDDEN
+APERTE? Jamais!~PRESS? Never!
+⚔️ TODOS ATACAR AGORA!~⚔️ EVERYONE ATTACK NOW!
+🛡️ DEFENDAM AGORA!~🛡️ DEFEND NOW!
+💚 CUREM AGORA!~💚 HEAL NOW!
+💥 GOLPE CRÍTICO!~💥 CRITICAL HIT!
+❄️ O Rabugelo acertou o time!~❄️ Grumpfrost hit the team!
 `.trim().split('\n').map(l=>l.split('~')));
 const tw=t=>D[t]||t;
 const UN=['Red','Blue','Green','Orange','Purple','Pink','Cyan','Brown','Olive','Gray'];
@@ -1577,6 +1598,7 @@ const RX=[
  [/(\d+)\/10 na sala/,'$1/10 in the room'],[/^Joguem mais (\d+) jogo\(s\) para destravar$/,'Play $1 more game(s) to unlock'],
  [/^(.*) precisa de pelo menos (\d+) jogadores$/,(m,g,n)=>`${tw(g)} needs at least ${n} players`],
  [/^Cabo de guerra do trenó/,'Sleigh tug of war'],[/^Corrida de trenós/,'Sleigh race'],
+ [/^APERTE SE O FUNDO FOR (.*)$/,(m,c)=>'PRESS IF BACKGROUND IS '+tw(c)],[/^APERTE SE /,'PRESS IF '],
  [/^Erro de conexão/,'Connection error'],[/^(\d+)º/,'#$1']];
 const tr=t=>{const k=t.trim();if(!k)return t;const out=D[k]||RX.reduce((s,[a,b])=>s.replace(a,b),k);return out===k?t:t.replace(k,()=>out)};
 function translate(n){
