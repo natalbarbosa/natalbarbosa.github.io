@@ -440,7 +440,10 @@ const rnd=a=>a[Math.random()*a.length|0];
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
-const PEER_OPTS=window.PEER_OPTS||{};
+// Para redes Wi-Fi que bloqueiam ligação entre aparelhos, preencha com um servidor TURN:
+// {urls:'turn:SEU_SERVIDOR:443?transport=tcp',username:'...',credential:'...'}
+const TURN=[];
+const PEER_OPTS=window.PEER_OPTS||(TURN.length?{config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},...TURN]}}:{});
 const PREFIX='festa-natal-';
 const T=(pt,en)=>LANG==='en'?en:pt;
 const REACT=['😂','😍','🎉','😱','😎','🔥','🎅','😭',['Bora!',"Let's go!"],['Boa!','Nice!'],['Chora!','Cry!'],['Vem fácil!','Too easy!']];
@@ -483,22 +486,36 @@ function phone(){
     // iPhone só libera os sensores depois de um toque
     if(M&&M.requestPermission)M.requestPermission().then(r=>r==='granted'&&start()).catch(()=>{});else start();
   }
+  let fails=0,out=false,probe;
+  const note=t=>{const e=$('#toast');e.textContent=t;e.className=t?'show':''};
+  const waiting=()=>{if(view)return note(T('Reconectando…','Reconnecting…'));
+    show('<div class="hero">'+HAT+'</div><h2>Conectando…</h2><p>'+(fails>1?'Este Wi-Fi pode estar bloqueando o jogo. Desligue o Wi-Fi e use os dados móveis.':'Aguarde um instante.')+'</p>')};
   function connect(){
-    clearTimeout(retry);conn=null;if(peer)peer.destroy();lastSeq=-1;
-    show('<div class="hero">'+HAT+'</div><h2>Conectando…</h2><p>Se demorar, confira se está no mesmo Wi-Fi do tablet.</p>');
-    const mine=peer=new Peer(PEER_OPTS);
-    const again=()=>{if(mine!==peer)return;clearTimeout(retry);retry=setTimeout(connect,2000)};
-    retry=setTimeout(connect,12000);
-    mine.on('open',()=>{
-      conn=mine.connect(PREFIX+room,{reliable:true,serialization:'json'});
-      conn.on('open',()=>{clearTimeout(retry);heard=Date.now();send({t:'join',id:me.id,name:me.name})});
-      conn.on('data',m=>{heard=Date.now();if(m.t==='view'){if(m.lang&&m.lang!==LANG){LANG=m.lang;applyLang()}view=m;render()}if(m.t==='boss'&&bossUI&&view&&m.seq===view.seq)bossUI(m);if(m.t==='full')show('<h2>Sala cheia</h2>')});
-      conn.on('close',again);
-    });
-    // falha no servidor de pareamento não derruba uma ligação que ainda funciona
-    mine.on('error',()=>{if(!(conn&&conn.open))again()});
+    if(out)return;clearTimeout(retry);clearTimeout(probe);const old=conn;conn=null;old&&old.close();waiting();
+    const again=()=>{if(out)return;clearTimeout(retry);retry=setTimeout(connect,1500)};
+    // tempo esgotado: começa do zero
+    retry=setTimeout(()=>{fails++;peer&&peer.destroy();peer=null;connect()},15000);
+    const link=mine=>{if(mine!==peer)return;const c=conn=mine.connect(PREFIX+room,{reliable:true,serialization:'json'});
+      c.on('open',()=>{clearTimeout(retry);fails=0;note('');heard=Date.now();send({t:'join',id:me.id,name:me.name})});
+      c.on('data',m=>{if(c!==conn)return;heard=Date.now();
+        if(m.t==='view'){if(m.lang&&m.lang!==LANG){LANG=m.lang;applyLang()}view=m;render()}
+        if(m.t==='boss'&&bossUI&&view&&m.seq===view.seq)bossUI(m);
+        if(m.t==='full'){out=true;show('<h2>Sala cheia</h2>')}
+        if(m.t==='kicked'){out=true;clearTimeout(retry);sessionStorage.removeItem('in');show('<h2>Você saiu da sala</h2>')}});
+      c.on('close',()=>{if(c===conn)again()});};
+    if(peer&&peer.open&&!peer.destroyed)return link(peer);
+    peer&&peer.destroy();const mine=peer=new Peer(PEER_OPTS);
+    mine.on('open',()=>{if(!conn)link(mine)});
+    mine.on('error',()=>{if(mine===peer&&!(conn&&conn.open)){fails++;again()}});
     mine.on('disconnected',()=>setTimeout(()=>mine===peer&&!mine.destroyed&&mine.reconnect(),2000));
   }
+  // ao voltar para a tela, testa a ligação antes de derrubá-la
+  function wakeUp(){
+    if(!joined||out||document.hidden)return;heard=Date.now();
+    if(!(conn&&conn.open))return connect();
+    const t=Date.now();heard=t-1;send({t:'hi'});clearTimeout(probe);probe=setTimeout(()=>{if(heard<t)connect()},3000);
+  }
+  addEventListener('online',wakeUp);addEventListener('pageshow',wakeUp);
   // a TV manda um sinal a cada 3 s; sem sinal por 12 s, a ligação morreu em silêncio
   setInterval(()=>{if(document.hidden){heard=Date.now();return}if(conn&&conn.open&&Date.now()-heard>12000)connect()},3000);
   const answer=v=>send({t:'a',seq:view.seq,v});
@@ -511,6 +528,23 @@ function phone(){
     if(v.done)return done();
     show(head(v)+(v.title?`<h2>${esc(v.title)}</h2>`:'')+(v.text?`<div class="card">${esc(v.text)}</div>`:'')+(v.k==='wait'?'<div class="hero">'+HAT+'</div>':''));
     const add=h=>{app.insertAdjacentHTML('beforeend',h);return app.lastElementChild};
+    const h=v.h;
+    if(h){
+      const cmd=(c,x)=>send({t:'h',c,v:x});
+      const box=add('<div class="panel"><h3>👑 '+T('Você é o anfitrião','You are the host')+'</h3></div>');
+      const btn=(par,label,fn,cls='b-blue')=>{const b=document.createElement('button');b.textContent=label;b.className=cls;b.onclick=fn;par.append(b);return b};
+      const grp=cls=>{const d=document.createElement('div');d.className=cls;box.append(d);return d};
+      if(h.live)btn(box,'Parar o jogo',()=>confirm('Voltar ao menu?')&&cmd('menu'),'b-ghost');
+      else{
+        const seg=grp('seg');[['solo','Individual'],['duo','Duplas'],['team','Equipes']].forEach(([k,n])=>btn(seg,n,()=>cmd('mode',k),h.mode===k?'on':''));
+        const games=grp('stack');h.games.forEach(([n,off],i)=>btn(games,n,()=>cmd('run',i)).style.opacity=off?.45:1);
+        btn(games,'🎲 Sortear jogo',()=>cmd('roll'),'b-go');btn(games,'🏆 Ver campeão',()=>cmd('champ'));
+        if(h.mode!=='solo')btn(games,'Sortear times',()=>cmd('mix'));
+        h.people.forEach(([id,n,unit])=>{const row=grp('row small');row.append(n+(unit?' · '+unit:''));
+          if(h.mode!=='solo')btn(row,'Trocar time',()=>cmd('team',id));
+          if(id!==me.id)btn(row,'Remover',()=>confirm('Remover '+n+'?')&&cmd('kick',id),'b-ghost')});
+      }
+    }
     if(v.react&&v.k==='wait'){
       const box=add(`<div class="reacts"><h3>${T('Mande uma reação','Send a reaction')}</h3><div>${REACT.map((e,i)=>`<button class="${Array.isArray(e)?'word':''}">${reactText(i)}</button>`).join('')}</div></div>`);
       let last=0;
@@ -648,7 +682,10 @@ function phone(){
   }
   show(`<div class="hero">${HAT}</div><h1>Jogos para Festa de Natal</h1><form class="panel"><input id="n" maxlength="12" placeholder="Seu nome" value="${esc(me.name)}" autocomplete="off"><button class="b-green">Entrar na festa</button></form>`);
   app.querySelector('form').onsubmit=e=>{e.preventDefault();const n=$('#n').value.trim();if(!n)return;me.name=n;save('me',me);joined=true;sensors();wake();beep([523,784]);connect()};
-  document.addEventListener('visibilitychange',()=>{if(joined&&!document.hidden){heard=Date.now();if(!(conn&&conn.open))connect()}});
+  document.addEventListener('visibilitychange',wakeUp);
+  app.querySelector('form').addEventListener('submit',()=>sessionStorage.setItem('in',room));
+  // página recarregada: entra de novo sozinho
+  if(me.name&&sessionStorage.getItem('in')===room){joined=true;wake();addEventListener('pointerdown',sensors,{once:true});connect()}
 }
 
 /* ================= TV (TABLET) ================= */
@@ -662,6 +699,10 @@ function host(){
   const conns={}, views={};
   const NEED=4;let played=load('played',0);
   const locked=g=>g.key==='boss'&&played<NEED;
+  const away={},banned=new Set();let hostId=load('host',null),over=false,curKey='',rounds=0;
+  const recent=(id,ms)=>Date.now()-away[id]<ms;
+  function pickHost(){if(players[hostId]&&(conns[hostId]||recent(hostId,45000)))return;const n=ids()[0];if(n){hostId=n;save('host',n);push(n)}}
+  const hostData=()=>inMenu||over?{mode:cfg.mode,games:GAMES.map(g=>[locked(g)?'???':g.name,!!blocked(g)]),people:ids().map(i=>[i,P(i).name,unitName(P(i).u)])}:{live:1};
   let gen=0,seq=0,cur=null,inMenu=true,ready=false,bag=[];
   const ids=()=>Object.keys(players).filter(id=>conns[id]&&conns[id].open);
   const P=id=>players[id];
@@ -684,13 +725,13 @@ function host(){
   }
   function assign(){
     const list=shuffle(ids());
-    Object.keys(players).filter(id=>!conns[id]).forEach(id=>delete players[id]);
+    Object.keys(players).filter(id=>!conns[id]&&!recent(id,120000)).forEach(id=>delete players[id]);
     list.forEach((id,i)=>P(id).u=cfg.mode==='team'?i%2:cfg.mode==='duo'?i>>1:i);
     // sobrou um sozinho nas duplas: vira trio
     if(cfg.mode==='duo'&&list.length>2&&list.length%2)P(list.at(-1)).u=0;
     persist();
   }
-  const push=id=>{const c=conns[id];if(c&&c.open)c.send({t:'view',react:party,lang:LANG,color:color(id),unit:unitName(P(id).u),...(views[id]||{k:'wait',seq:0,title:'Olhe para a TV'})})};
+  const push=id=>{const c=conns[id];if(c&&c.open)c.send({t:'view',h:id===hostId?hostData():null,react:party,lang:LANG,color:color(id),unit:unitName(P(id).u),...(views[id]||{k:'wait',seq:0,title:'Olhe para a TV'})})};
   const setView=(id,v)=>{views[id]=v;push(id)};
   const idle=(title='Olhe para a TV 👀',list=ids())=>list.forEach(id=>setView(id,{k:'wait',seq:++seq,title}));
   const toast=t=>{const e=$('#toast');e.textContent=t;e.className='show';clearTimeout(e.t);e.t=setTimeout(()=>e.className='',2800)};
@@ -705,18 +746,34 @@ function host(){
   peer.on('connection',c=>{
     let pid=null;
     c.on('data',m=>{
+      if(m.t==='hi'){if(pid&&conns[pid]===c)c.send({t:'ping'});return}
+      if(m.t==='h'){if(pid&&pid===hostId&&conns[pid]===c)command(m);return}
       if(m.t==='join'){
+        if(banned.has(m.id)){c.send({t:'kicked'});return}
         const fresh=!players[m.id],back=!conns[m.id];
         if(back&&ids().length>=MAX_PLAYERS){c.send({t:'full'});return}
         if(fresh)players[m.id]={u:freeUnit(m.id),score:0};
-        pid=m.id;if(conns[pid]&&conns[pid]!==c)conns[pid].close();players[pid].name=String(m.name).slice(0,12);conns[pid]=c;persist();push(pid);
+        pid=m.id;if(conns[pid]&&conns[pid]!==c)conns[pid].close();players[pid].name=String(m.name).slice(0,12);conns[pid]=c;delete away[pid];persist();pickHost();push(pid);
         if(inMenu){refresh();beep([587,880],.09)}
       }else if(pid&&m.t==='react'){if(party)react(pid,m.e)}
       else if(pid&&cur&&cur.seq[pid]===m.seq)cur.on(pid,m);
     });
-    c.on('close',()=>{if(conns[pid]===c){delete conns[pid];if(inMenu)refresh()}});
+    c.on('close',()=>{if(conns[pid]===c){delete conns[pid];away[pid]=Date.now();if(inMenu)refresh()}});
   });
-  setInterval(()=>ids().forEach(id=>conns[id].send({t:'ping'})),3000);
+  setInterval(()=>{ids().forEach(id=>conns[id].send({t:'ping'}));pickHost()},3000);
+  function command({c,v}){
+    if(c==='menu')return menu();
+    if(!inMenu&&!over)return;
+    if(c==='run')return GAMES[v]&&run(GAMES[v]);
+    if(c==='champ')return champion();
+    if(over)menu();
+    if(c==='roll')return roll();
+    if(c==='mode'&&['solo','duo','team'].includes(v)){cfg.mode=v;save('cfg',cfg);assign()}
+    if(c==='mix')assign();
+    if(c==='team'&&P(v)){P(v).u=(P(v).u+1)%(cfg.mode==='team'?2:Math.ceil(ids().length/2));persist()}
+    if(c==='kick'&&v!==hostId&&P(v)){const k=conns[v];banned.add(v);delete conns[v];delete players[v];delete away[v];persist();if(k){k.send({t:'kicked'});setTimeout(()=>k.close(),500)}}
+    options();refresh();ids().forEach(push);
+  }
   show('<div class="hero">'+HAT+'</div><h2>Abrindo a sala…</h2>');
 
   /* ---- ferramentas ---- */
@@ -737,7 +794,7 @@ function host(){
     while(Date.now()-start<secs*1000){
       if(!quiet)clock(secs-(Date.now()-start)/1000,secs);
       await sleep(100);
-      const on=list.filter(id=>conns[id]);
+      const on=list.filter(id=>conns[id]||recent(id,15000));
       if(until?until(res):on.length&&on.every(id=>res[id]))break;
     }
     clock();cur=null;idle(undefined,list);
@@ -784,10 +841,12 @@ function host(){
     document.body.append(o);countUp(o);beep([523,659,784],.08);gain={};
     return o;
   }
+  const RECAP={drawing:[1,10],best:[1,10],said:[1,7],quiz:[4,5],saying:[4,5],tune:[3,5],who:[3,5],stopwatch:[1,4]};
   async function recap(){
+    const rule=RECAP[curKey];if(!rule||++rounds%rule[0])return;
     const o=openRecap();let skip=false;
     o.querySelector('[data-skip]').onclick=()=>skip=true;o.querySelector('[data-out]').onclick=menu;
-    try{for(let i=0;i<60&&!skip;i++)await sleep(100)}finally{o.remove()}
+    try{for(let i=0;i<rule[1]*10&&!skip;i++)await sleep(100)}finally{o.remove()}
   }
 
   /* ---- placar ---- */
@@ -800,7 +859,7 @@ function host(){
     return{rows,html:`<div class="score">${rows.slice(0,10).map((r,i)=>`<div class="col"><span>${i===0&&r.s>0?'👑<br>':''}${esc(r.n)}</span><span class="gold">${r.s}</span><div style="--c:${r.c};--h:${Math.max(3,r.s/max*55)}%"></div>${r.m?`<small>${esc(r.m)}</small>`:''}</div>`).join('')}</div>`};
   }
   function champion(){
-    gen++;inMenu=false;party=true;closeRecap();clock();setMusicScene('game');
+    gen++;over=true;inMenu=false;party=true;closeRecap();clock();setMusicScene('game');
     const {rows}=board(),top=rows[0]?.s??0,win=rows.filter(r=>r.s===top).map(r=>r.n);
     screen(`<div class="hero">${HAT}</div><h3>Grande campeão da noite</h3>${win.length>3?`<div class="huge gold">${LANG==='en'?win.length+'-way tie!':'Empate entre '+win.length+'!'}</div><p class="ties">${esc(win.join(' · '))}</p>`:`<div class="huge gold">${esc(win.join(LANG==='en'?' & ':' e ')||'-')}</div>`}${cfg.mode==='solo'?ranking({}):board().html}`);ids().forEach(push);
     confetti(220);beep([523,659,784,1047,784,1047],.16);
@@ -809,7 +868,7 @@ function host(){
   /* ---- menu ---- */
   const MODES=[['solo','Individual'],['duo','Duplas'],['team','Equipes']],PICKS=[['manual','A gente escolhe'],['random','Aleatório']];
   function menu(){
-    gen++;cur=null;inMenu=true;party=true;closeRecap();clock();setMusicScene('menu');
+    gen++;cur=null;over=false;inMenu=true;party=true;closeRecap();clock();setMusicScene('menu');
     idle('Aguardando o próximo jogo 🎁');
     const url=location.href.split('?')[0]+'?s='+code+'&l='+LANG;
     show(`<div class="title">${HAT}<h1>Jogos para Festa de Natal</h1></div>
@@ -849,7 +908,10 @@ function host(){
     const list=ids();
     $('#count').textContent=`${list.length}/${MAX_PLAYERS} na sala`;
     $('#people').innerHTML=!list.length?'<p>Esperando a galera chegar…</p>':cfg.mode==='solo'?list.map(chip).join(''):units(list).map(u=>`<div class="team" style="border-color:${UNIT_COLORS[u%10]}">${members(u,list).map(chip).join('')}</div>`).join('');
+    Object.keys(players).filter(id=>!conns[id]&&recent(id,120000)).forEach(id=>$('#people').insertAdjacentHTML('beforeend',chip(id).replace('class="chip','class="chip out')+' 💤'));
+    if(P(hostId))$('#count').textContent+=' · 👑 '+P(hostId).name;
     $('#mix').hidden=cfg.mode==='solo';
+    if(P(hostId))push(hostId);
     $('#people').classList.toggle('many',list.length>12);
     app.querySelectorAll('[data-g]').forEach(b=>b.classList.toggle('off',!locked(GAMES[b.dataset.g])&&!!blocked(GAMES[b.dataset.g])));
   }
@@ -869,7 +931,7 @@ function host(){
   }
   async function run(game){
     const why=blocked(game);if(why)return toast(why);
-    gen++;inMenu=false;party=false;gain={};total={};closeRecap();setMusicScene('game');
+    gen++;over=false;curKey=game.key;rounds=0;inMenu=false;party=false;gain={};total={};closeRecap();setMusicScene('game');
     try{
       const help=typeof game.help==='function'?game.help():game.help;
       screen(`<div class="hero">${ICONS[game.key]}</div><h1>${game.name}</h1><div class="card">${help}</div>`);
@@ -878,7 +940,7 @@ function host(){
       if(game.key!=='boss')save('played',++played);
       party=true;
       screen(`<h1>Placar</h1>${ranking(total)}<div class="row">${cfg.pick==='random'?'<button class="b-go" id="next">Próximo jogo</button>':''}<button class="b-blue" id="champ">🏆 Ver campeão</button></div>`);
-      confetti();countUp(app);beep([523,659,784,1047],.14);idle('Fim do jogo! 🎉');
+      over=true;confetti();countUp(app);beep([523,659,784,1047],.14);idle('Fim do jogo! 🎉');
       if($('#next'))$('#next').onclick=()=>{menu();roll()};
       $('#champ').onclick=champion;
     }catch(e){if(e!=='stop'){console.error(e);menu();toast('Algo deu errado no jogo')}}
@@ -1011,7 +1073,7 @@ function host(){
       const ok=Object.keys(res).filter(id=>opts[res[id].v]===target).sort((a,b)=>res[a].t-res[b].t);
       ok.forEach(id=>add(id,speed(res[id].t,5)));
       screen(`<div class="signal" style="--c:${target[1]}"><div class="huge" style="text-shadow:0 4px 12px #0008">${target[0]}</div></div>${ok.length?chips(ok):'<h2>Todo mundo caiu!</h2>'}`);
-      beep(ok.length?[659,880]:[220,180]);await sleep(2200);
+      beep(ok.length?[659,880]:[220,180]);await sleep(1200);
       if(r<10)await recap();
     }
   }
@@ -1048,7 +1110,7 @@ function host(){
       const mvp=[...list].sort((x,y)=>(n[y]||0)-(n[x]||0))[0];if(mvp&&n[mvp]&&cfg.mode!=='solo')add(mvp,20);
       await sleep(1500);
       screen(`<div class="hero">${sled(tie?'#888':col(winners[0]))}</div><div class="huge gold">${tie?'Empate!':esc(label(winners[0]))}</div><h2>${tie?'':'venceu!'}</h2>${mvp&&n[mvp]?`<p>Dedo mais rápido: ${n[mvp]} toques</p>${chips([mvp])}`:''}`);
-      if(!tie)confetti();await sleep(5000);if(r<3)await recap();
+      if(!tie)confetti();await sleep(3000);if(r<3)await recap();
     }
   }
   /* ---- 8. Não aperte! ---- */
@@ -1085,7 +1147,7 @@ function host(){
       if(should){pressed.forEach((id,i)=>add(id,Math.max(20,60-i*10)));list.filter(i=>!res[i]).forEach(i=>add(i,-20))}
       else{pressed.forEach(id=>add(id,-40));list.filter(i=>!res[i]).forEach(i=>add(i,20))}
       screen(`<h1>${should?'Mais rápidos':pressed.length?'Caíram na pegadinha 😂':'Ninguém caiu!'}</h1>${chips(pressed)}`);
-      await sleep(2000);
+      await sleep(1200);
       if(r<12)await recap();
     }
   }
@@ -1113,7 +1175,7 @@ function host(){
       if(!tie){members(rank[0],list).forEach(i=>add(i,80));if(teams.length>2)members(rank[1],list).forEach(i=>add(i,40))}
       await sleep(1500);
       screen(`<div class="hero">${ICONS.eggnog}</div><div class="huge gold">${tie?'Empate!':esc(label(rank[0]))}</div>${tie?'':'<h2>fez o melhor eggnog!</h2>'}`);
-      if(!tie)confetti();await sleep(5000);if(r<2)await recap();
+      if(!tie)confetti();await sleep(3500);if(r<2)await recap();
     }
   }
   /* ---- 10. Chuva de presentes ---- */
@@ -1192,7 +1254,7 @@ function host(){
           // precisa dançar pelo menos 35% do tempo; quem se mexeu na estátua perde a rodada
           list.forEach(id=>{if(hits[id]>=.35&&!ice.has(id)){const n=Math.round(60*hits[id]);add(id,n);danced[id]=(danced[id]||0)+n}});
           if(++round>5)return true;
-          phase='recap';until=Date.now()+4500;openRecap().querySelector('.row').remove();return false;
+          phase='recap';until=Date.now()+1500;return false;
         }
       });
     }finally{hadMusic?startMusic():stopMusic()}
@@ -1492,7 +1554,7 @@ function host(){
       const win=list.filter(id=>!rang.has(id)&&moved[id]>=15);
       win.forEach(id=>add(id,40));
       screen(`<div class="hero">${ICONS.bell}</div><h1>${win.length?'Silêncio perfeito:':'Ninguém pontuou! 🔔'}</h1>${chips(win)}${noSensor.size?'<p>Sem sensor de movimento: '+[...noSensor].map(i=>esc(P(i).name)).join(', ')+'</p>':''}`);
-      await sleep(4500);if(r<5)await recap();
+      await sleep(3000);if(r<5)await recap();
     }
   }
 
