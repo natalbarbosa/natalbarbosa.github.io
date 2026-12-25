@@ -442,7 +442,13 @@ const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{retur
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 // Para redes Wi-Fi que bloqueiam ligação entre aparelhos, preencha com um servidor TURN:
 // {urls:'turn:SEU_SERVIDOR:443?transport=tcp',username:'...',credential:'...'}
-const TURN=[];
+const TURN=[
+  {urls:'stun:stun.relay.metered.ca:80'},
+  {urls:'turn:global.relay.metered.ca:80',username:'24c1a36eca87bae7943dc125',credential:'9tBAl7KEnpQ8jAne'},
+  {urls:'turn:global.relay.metered.ca:80?transport=tcp',username:'24c1a36eca87bae7943dc125',credential:'9tBAl7KEnpQ8jAne'},
+  {urls:'turn:global.relay.metered.ca:443',username:'24c1a36eca87bae7943dc125',credential:'9tBAl7KEnpQ8jAne'},
+  {urls:'turns:global.relay.metered.ca:443?transport=tcp',username:'24c1a36eca87bae7943dc125',credential:'9tBAl7KEnpQ8jAne'},
+];
 const PEER_OPTS=window.PEER_OPTS||(TURN.length?{config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},...TURN]}}:{});
 const PREFIX='festa-natal-';
 const T=(pt,en)=>LANG==='en'?en:pt;
